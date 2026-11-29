@@ -1,7 +1,7 @@
 # QA Test Senaryoları
 
 **İlgili plan:** [QA Test Planı](test-plan.md)  
-**Durum:** Bu belgedeki API senaryoları planlandı; endpoint uygulaması üzerinde henüz çalıştırılmadı. Güncel `develop` health, altyapı, yenileme ve hatırlatma birim testlerini içeriyor; API endpoint testleri henüz yok.
+**Durum:** Sprint 3'te auth ve abonelik API senaryoları gerçek PostgreSQL üzerinde otomatikleştirildi. 90 yeni API testinin 87'si geçti, üç tarih doğrulama kontrolü başarısız oldu. Ayrıntılı sonuç ve kalan kapsam [backend test raporunda](backend-test-report-sprint-3.md) yer alır.
 **Kaynak:** Teknik belge v4, `api/openapi.yaml`, US-01–US-10 issue'ları ve ders proje yönergesi
 
 Bu senaryolar, mevcut proje kuralları ve Architect/PO kararlarına göre hazırlanmıştır. Beklenen sonuçlar uygulama ve onaylı `api/openapi.yaml` ile doğrulanmadan kesin kabul kriteri sayılmaz. Kalan sözleşme uyumu ve uygulama doğrulamaları belgenin son bölümlerindedir. Bir test başarısız olursa gerçek sonuç, build/commit bilgisi ve kanıt ilgili issue/PR'a eklenmelidir.
@@ -22,7 +22,7 @@ PR #4, `backend/app/domain/renewal.py` içindeki `add_months` ve `next_renewal` 
 
 ## Atanan story'ler için izlenebilirlik
 
-Aşağıdaki eşleme görevde özellikle istenen US-03, US-05, US-06 ve US-08 senaryolarını QA senaryo kimliklerine ve planlanan otomatik testlere bağlar. Otomatik test adları plan niteliğindedir; bu çalışma alanında `backend/tests/` bulunmadığı için henüz uygulanmış veya çalıştırılmış test oldukları anlamına gelmez.
+Aşağıdaki eşleme görevde özellikle istenen US-03, US-05, US-06 ve US-08 senaryolarını QA senaryo kimliklerine ve planlanan otomatik testlere bağlar. Tablodaki test adları ilk planın önerileridir. Sprint 3'te uygulanan auth ve abonelik testlerinin gerçek dosyaları, AT eşlemesi ve çalışma sonuçları [backend test raporunda](backend-test-report-sprint-3.md) kayıtlıdır.
 
 | Story | Girdi / durum | QA senaryosu | Beklenen HTTP sonucu | Planlanan otomatik test |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@ US-03 için `400` ve US-05/US-06 için `404`/`409` görev ekranındaki kabul öl
 
 ## OpenAPI işlem → senaryo → otomatik test eşlemesi
 
-Bu eşleme, yerel checkout'taki `main` değil, depodaki güncel `develop` branch'inde bulunan `api/openapi.yaml` sürümüne göre hazırlandı. `develop` sözleşmesi OpenAPI 3.0.3 kullanıyor. Aşağıdaki otomatik test adları önerilen eşlemelerdir; güncel `develop` ağacında health, altyapı, yenileme ve hatırlatma testleri mevcut. Abonelik, auth ve reminder endpoint uygulamaları ile bunların API testleri henüz bulunmuyor.
+Bu eşleme, depodaki güncel `develop` branch'inde bulunan `api/openapi.yaml` sözleşmesine göre hazırlandı. Sözleşme OpenAPI 3.0.3 kullanıyor. Auth, abonelik ve reminder endpoint uygulamaları mevcut. Aşağıdaki otomatik test adları ilk planın önerileridir. Sprint 3 auth ve abonelik API testlerinin gerçek dosyaları ve sonuçları [backend test raporunda](backend-test-report-sprint-3.md) yer alır.
 
 | OpenAPI işlemi | Başarı senaryosu / yanıt | Hatalı girdi veya yetki senaryosu / yanıt | Çakışma / bulunamadı | Planlanan test eşlemesi |
 |---|---|---|---|---|

@@ -5,7 +5,7 @@
 | Proje | Abonelik ve Fatura Hatırlatıcı Mobil Uygulaması |
 | Sorumlu rol | Quality Assurance ve Test Automation Engineer |
 | Durum | Taslak - PO ve Architect incelemesi bekliyor |
-| Kapsam | Sprint 1 hazırlığı ve sonraki sprintler için test yaklaşımı |
+| Kapsam | Sprint 1 test yaklaşımı ve Sprint 3 backend API otomasyonu |
 
 ## 1. Amaç ve mevcut durum
 
@@ -13,9 +13,9 @@ Bu plan, test senaryolarını backlog ile izlemek ve uygulama hazır olduğunda 
 
 Bu belge bir test planıdır, test sonucu raporu değildir. Senaryoların çalıştırılma durumu ve kanıtları ilgili PR veya CI raporunda kaydedilmelidir. API yanıtları ve iş kuralları onaylı OpenAPI sözleşmesi ile PO kararlarına göre kesinleştirilmelidir.
 
-Atanan US-03, US-05, US-06 ve US-08 için senaryo → beklenen HTTP sonucu → planlanan otomatik test eşlemesi [QA Test Senaryoları](test-cases.md#atanan-storyler-icin-izlenebilirlik) belgesinde yer alır. Eşleme görev ekranındaki gereksinimlere dayanır; planlanan testler henüz kodlanmış testler değildir.
+Senaryo → beklenen HTTP sonucu → ilk planlanan test eşlemesi [QA Test Senaryoları](test-cases.md#atanan-storyler-icin-izlenebilirlik) belgesinde yer alır. Sprint 3'te Nadir'e atanan US-01/02 auth testleri ile US-03–06 abonelik testleri otomatikleştirildi. Gerçek test dosyaları ve sonuçları [backend test raporunda](backend-test-report-sprint-3.md) kayıtlıdır.
 
-Güncel `develop` branch'inde OpenAPI 3.0.3 sözleşmesi, health/altyapı kodu, yenileme hesabı ve saf hatırlatma hesabı bulunur. Mevcut birim/altyapı testleri auth, abonelik veya hatırlatma HTTP endpoint'lerini sınamaz. API uygulaması henüz yalnızca `/health` endpoint'ini içerdiğinden bu plandaki API senaryoları çalıştırılamaz. Son sürümün kapsamı CI raporundan kaydedilmelidir.
+Güncel `develop` branch'inde OpenAPI 3.0.3 sözleşmesi ve API uygulaması bulunur. 29 Kasım 2026 yerel koşusunda mevcut 119 birim/altyapı testi %75,75 kapsamla geçti. Bu çalışmada eklenen 90 auth/abonelik API testiyle tam paket 209 teste ulaştı. 206 test başarılı, üç tarih doğrulama testi başarısız oldu. Birleşik satır kapsamı %87,81 ölçüldü. Testler için PR #89'daki ortak PostgreSQL fixture'ı geçici kullanıldı. Normal CI koşusu bu fixture'ın birleşmesine ve #83'teki PostgreSQL CI ortamına bağlıdır. Sonuçların ortamı ve kanıtları backend test raporunda açıklanmıştır.
 
 Güncel `develop` içindeki `backend/tests/test_renewal.py` ve `backend/tests/test_reminders.py` tarih ve saf hatırlatma hesabı testlerini içerir. Bu testler API endpoint'lerini kapsamaz. Ayrıntılı kapsam eşlemesi ve görülen boşluk [QA Test Senaryoları](test-cases.md) belgesinde yer alıyor.
 
