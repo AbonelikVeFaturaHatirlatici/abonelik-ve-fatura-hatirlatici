@@ -148,13 +148,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.card + 4,
     backgroundColor: colors.primary,
     elevation: 4,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.2,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
   },
   fabPressed: {
-    opacity: 0.85,
+    backgroundColor: colors.primaryPressed,
   },
   fabLabel: {
     ...typography.body,
