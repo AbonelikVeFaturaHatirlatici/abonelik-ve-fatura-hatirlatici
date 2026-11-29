@@ -1,26 +1,34 @@
 /**
  * Tasarım belirteçleri (design tokens): şartname bölüm 7.2.
- * Dokunma hedefleri en az 48 dp, metin kontrastı en az 4,5:1 (NFR-U3).
+ * Dokunma hedefleri en az 48 dp (NFR-U3).
+ *
+ * Kontrast (WCAG 2.1 AA, #76): metin renkleri kullanıldıkları her zeminde en az 4,5:1;
+ * kontrol kenarlıkları (`border`) ve ikonlar en az 3:1. `divider` yalnızca dekoratif
+ * ayırıcıdır, kontrol sınırı olarak kullanılmaz. Opaklıkla durum gösterilmez; basılı ve
+ * pasif durumlar için ayrı belirteçler kullanılır.
  */
 export const colors = {
-  primary: '#3B5BDB',
+  primary: '#3651D4', // primarySoft üzerinde 5,04:1 (seçili segment etiketi)
+  primaryPressed: '#2F44AD', // basılı birincil buton/FAB; onPrimary ile 8,23:1
   primarySoft: '#DBE4FF',
   onPrimary: '#FFFFFF',
   background: '#F8F9FA',
   surface: '#FFFFFF',
   text: '#212529',
   textSecondary: '#495057',
-  placeholder: '#6C757D',
-  border: '#ADB5BD',
+  placeholder: '#646C74', // background (pasif alan) üzerinde 5,06:1
+  border: '#767E87', // surface 4,11:1, background 3,90:1 (kontrol sınırı ≥ 3:1)
   divider: '#E9ECEF',
   danger: '#C92A2A',
+  dangerPressed: '#A61E1E', // basılı "Takipten Çıkar" onay butonu; onPrimary ile 7,43:1
   dangerSoft: '#FFF5F5',
-  success: '#2B8A3E',
+  success: '#237032', // successSoft üzerinde 5,70:1 (rozet metni)
   successSoft: '#EBFBEE',
-  muted: '#868E96',
+  muted: '#596169', // surface 6,29:1, background 5,97:1
   neutralSoft: '#E9ECEF',
   overlay: 'rgba(33, 37, 41, 0.45)',
   snackbar: '#343A40',
+  shadow: '#000000',
 } as const;
 
 export const spacing = {

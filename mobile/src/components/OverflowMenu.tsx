@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.field,
     paddingVertical: spacing.xs,
     elevation: 6,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.15,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },

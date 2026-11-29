@@ -30,6 +30,10 @@ export function AppButton({
 }: Props) {
   const inactive = disabled || loading;
   const isPrimary = variant === 'primary';
+  // Yükleniyor durumu kendi rengini korur (spinner görünür kalır); yalnızca `disabled` griye döner.
+  // Opaklık kullanılmaz: saydamlık etiketin kontrastını 2,6:1'e düşürüyordu (#76).
+  const variantStyle = isPrimary ? styles.primary : styles.danger;
+  const pressedStyle = isPrimary ? styles.primaryPressed : styles.dangerPressed;
 
   return (
     <Pressable
@@ -41,16 +45,24 @@ export function AppButton({
       style={({ pressed }) => [
         styles.base,
         block ? styles.block : styles.inline,
-        isPrimary ? styles.primary : styles.danger,
-        pressed && !inactive ? (isPrimary ? styles.primaryPressed : styles.dangerPressed) : null,
-        inactive ? styles.inactive : null,
+        variantStyle,
+        pressed && !inactive ? pressedStyle : null,
+        disabled ? styles.disabled : null,
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? colors.onPrimary : colors.danger} />
+        <ActivityIndicator
+          color={disabled ? colors.textSecondary : isPrimary ? colors.onPrimary : colors.danger}
+        />
       ) : (
-        <Text style={[styles.label, isPrimary ? styles.primaryLabel : styles.dangerLabel]}>
+        <Text
+          style={[
+            styles.label,
+            isPrimary ? styles.primaryLabel : styles.dangerLabel,
+            disabled ? styles.disabledLabel : null,
+          ]}
+        >
           {label}
         </Text>
       )}
@@ -77,7 +89,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   primaryPressed: {
-    opacity: 0.85,
+    backgroundColor: colors.primaryPressed,
   },
   danger: {
     backgroundColor: colors.surface,
@@ -87,8 +99,13 @@ const styles = StyleSheet.create({
   dangerPressed: {
     backgroundColor: colors.dangerSoft,
   },
-  inactive: {
-    opacity: 0.6,
+  // Pasif buton: gri zemin + koyu gri etiket (6,90:1); her iki varyantta aynı görünür.
+  disabled: {
+    backgroundColor: colors.neutralSoft,
+    borderColor: colors.border,
+  },
+  disabledLabel: {
+    color: colors.textSecondary,
   },
   label: {
     ...typography.body,

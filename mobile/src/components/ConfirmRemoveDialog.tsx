@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.danger,
   },
   confirmPressed: {
-    opacity: 0.85,
+    backgroundColor: colors.dangerPressed,
   },
   cancelLabel: {
     ...typography.body,
