@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { sessionEvents } from '../auth/sessionEvents';
 import { tokenStorage } from '../auth/tokenStorage';
 import { api } from '../data/api';
 import type { Credentials } from '../types/api';
@@ -36,9 +37,15 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** Silme başarısız olsa da oturum bellekten kalkar; bir sonraki açılışta 401 yine siler. */
+/**
+ * AT-31: token cihazda kalmamalı. Bellekteki token clear() içinde hemen sıfırlanır;
+ * diskten silme başarısız olursa bir kez daha denenir.
+ */
 function forgetStoredToken(): void {
-  tokenStorage.clear().catch(() => undefined);
+  tokenStorage
+    .clear()
+    .catch(() => tokenStorage.clear())
+    .catch(() => undefined);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -93,6 +100,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setEmail(null);
     setSessionMessage(strings.auth.sessionExpired);
   }, []);
+
+  // AT-32: herhangi bir korumalı istek 401 dönerse token silinir, S1 açılır ve mesaj gösterilir.
+  useEffect(() => sessionEvents.onUnauthorized(expireSession), [expireSession]);
 
   const clearSessionMessage = useCallback(() => setSessionMessage(null), []);
 

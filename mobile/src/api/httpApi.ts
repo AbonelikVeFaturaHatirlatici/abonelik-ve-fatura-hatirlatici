@@ -50,6 +50,11 @@ export interface HttpApiOptions {
   timeoutMs?: number;
   /** Testlerde değiştirilebilir; varsayılan küresel `fetch`. */
   fetchFn?: typeof fetch;
+  /**
+   * Korumalı bir uç 401 döndüğünde çağrılır (US-11, AT-32): token geçersiz veya süresi
+   * dolmuş. `security: []` olan uçlarda (login'in INVALID_CREDENTIALS 401'i) çağrılmaz.
+   */
+  onUnauthorized?: () => void;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -116,6 +121,9 @@ export function createHttpApi(options: HttpApiOptions): ApiClient {
       throw new ApiNetworkError(error);
     }
     if (!response.ok) {
+      if (response.status === 401 && spec.authenticated) {
+        options.onUnauthorized?.();
+      }
       throw toApiRequestError(response.status, payload);
     }
     return payload as T;
