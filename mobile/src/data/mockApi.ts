@@ -154,8 +154,18 @@ function validateCreate(body: SubscriptionCreate): SubscriptionCreate {
   return { ...body, serviceName };
 }
 
-export function createMockApi(getAccessToken: () => string | null): ApiClient {
-  const currentUser = (): StoredUser => authenticate(getAccessToken() ?? '');
+export function createMockApi(
+  getAccessToken: () => string | null,
+  onUnauthorized?: () => void,
+): ApiClient {
+  const currentUser = (): StoredUser => {
+    try {
+      return authenticate(getAccessToken() ?? '');
+    } catch (error) {
+      onUnauthorized?.(); // authenticate yalnızca 401 fırlatır (AT-32)
+      throw error;
+    }
+  };
 
   return {
     async registerUser(body: Credentials): Promise<User> {
