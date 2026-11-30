@@ -7,6 +7,9 @@ __pycache__/
 .venv/
 .pytest_cache/
 .coverage
+coverage.xml
+coverage.md
+htmlcov/
 
 # Node / mobil
 node_modules/

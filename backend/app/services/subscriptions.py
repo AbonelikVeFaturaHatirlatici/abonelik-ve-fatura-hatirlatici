@@ -17,6 +17,7 @@ from app.domain.rules import (
     DomainValidationError,
     normalize_service_name,
     validate_amount_kurus,
+    validate_start_date,
 )
 from app.infra.clock import now_utc
 from app.infra.db_errors import violated_constraint
@@ -72,10 +73,14 @@ def get_subscription(
 def create_subscription(
     db: Session, user_id: uuid.UUID, data: schemas.SubscriptionCreate, today: date
 ) -> Subscription:
-    # Şema zaten doğruladı; domain kuralları HTTP dışı çağrılar için burada da uygulanır.
+    # Şema biçimi doğruladı; domain kuralları HTTP dışı çağrılar için burada da uygulanır.
+    # startDate aralığı (2000-01-01 .. today + 366 gün, BR-10) yalnızca burada denetlenir:
+    # `today` Europe/Istanbul takvimindeki gündür (app.api.deps.get_today). Aralık dışı
+    # tarih, mükerrer kayıt kontrolünden (409) önce 400 VALIDATION_ERROR döner.
     try:
         service_name = normalize_service_name(data.service_name)
         amount_kurus = validate_amount_kurus(data.amount_kurus)
+        start_date = validate_start_date(data.start_date, today)
     except DomainValidationError as exc:
         raise ValidationError(exc.message) from exc
 
@@ -95,7 +100,7 @@ def create_subscription(
         service_name=service_name,
         amount_kurus=amount_kurus,
         period=data.period.value,
-        start_date=data.start_date,
+        start_date=start_date,
         status=SUBSCRIPTION_STATUS_ACTIVE,
     )
 

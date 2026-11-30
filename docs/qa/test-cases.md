@@ -1,7 +1,7 @@
 # QA Test Senaryoları
 
 **İlgili plan:** [QA Test Planı](test-plan.md)  
-**Durum:** Sprint 3'te auth ve abonelik API senaryoları gerçek PostgreSQL üzerinde otomatikleştirildi. 90 yeni API testinin 87'si geçti, üç tarih doğrulama kontrolü başarısız oldu. Ayrıntılı sonuç ve kalan kapsam [backend test raporunda](backend-test-report-sprint-3.md) yer alır.
+**Durum:** Sprint 3'te auth ve abonelik API senaryoları gerçek PostgreSQL üzerinde otomatikleştirildi. 30 Kasım 2026 yeniden doğrulamasında 90 API testinin tamamı geçti. Tam backend paketinde 254 test başarılı oldu ve birleşik satır kapsamı %88,48 ölçüldü. Ayrıntılı sonuç ve kalan kapsam [backend test raporunda](backend-test-report-sprint-3.md) yer alır.
 **Kaynak:** Teknik belge v4, `api/openapi.yaml`, US-01–US-10 issue'ları ve ders proje yönergesi
 
 Bu senaryolar, mevcut proje kuralları ve Architect/PO kararlarına göre hazırlanmıştır. Beklenen sonuçlar uygulama ve onaylı `api/openapi.yaml` ile doğrulanmadan kesin kabul kriteri sayılmaz. Kalan sözleşme uyumu ve uygulama doğrulamaları belgenin son bölümlerindedir. Bir test başarısız olursa gerçek sonuç, build/commit bilgisi ve kanıt ilgili issue/PR'a eklenmelidir.
