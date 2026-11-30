@@ -4,7 +4,15 @@ import tseslint from 'typescript-eslint';
 export default tseslint.config(
   {
     // src/api/schema.d.ts: api/openapi.yaml'dan `npm run generate:api` ile üretilir; elle düzenlenmez.
-    ignores: ['node_modules/**', '.expo/**', 'dist/**', 'web-build/**', 'src/api/schema.d.ts'],
+    // coverage/: `npm run test:coverage` çıktısı (üretilen HTML/JS raporu).
+    ignores: [
+      'node_modules/**',
+      '.expo/**',
+      'dist/**',
+      'web-build/**',
+      'coverage/**',
+      'src/api/schema.d.ts',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

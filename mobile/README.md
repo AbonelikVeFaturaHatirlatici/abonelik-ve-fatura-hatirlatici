@@ -79,3 +79,18 @@ cd mobile
 npm run lint        # ESLint kontrolü
 npm run typecheck   # TypeScript (tsc --noEmit) tip kontrolü
 ```
+
+## Testler (Jest, #84)
+
+`jest-expo` preset'i ve `@testing-library/react-native` ile birim ve bileşen testleri. Hiçbir test gerçek ağ isteği atmaz: HTTP istemcisine sahte `fetch` verilir, context ve ekran testlerinde `src/data/api` modülü `test/mockApiClient.ts` ile değiştirilir.
+
+```bash
+cd mobile
+npm test                # tüm testler
+npm run test:coverage   # kapsam raporu; statements/branches/functions/lines < %50 ise başarısız
+```
+
+- Testler ilgili modülün yanındaki `__tests__/` klasörlerindedir (`src/**/__tests__/*.test.ts(x)`).
+- Ortak örnek kayıtlar ve sahte istemci `test/` altındadır (kapsam hesabına girmez).
+- `jest.setup.ts`: `expo-secure-store` (bellek içi), `@expo/vector-icons` ve `react-native-safe-area-context` sahteleri.
+- Kapsam raporu `coverage/` klasörüne yazılır; bu klasör git ve ESLint tarafından yok sayılır.
