@@ -1,3 +1,4 @@
+import json
 import uuid
 from datetime import UTC, date, datetime
 from types import SimpleNamespace
@@ -6,6 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.domain.renewal import Period
+from app.domain.rules import START_DATE_FORMAT_MESSAGE
 from app.schemas import (
     Credentials,
     Error,
@@ -68,6 +70,46 @@ def test_subscription_create_valid_and_trims_service_name() -> None:
 def test_subscription_create_rejects_invalid_inputs(kwargs: dict) -> None:
     with pytest.raises(ValidationError):
         SubscriptionCreate(**kwargs)
+
+
+def _subscription_json(start_date: str) -> str:
+    return (
+        '{"serviceName": "Netflix", "amountKurus": 22999, "period": "monthly", '
+        f'"startDate": "{start_date}"}}'
+    )
+
+
+@pytest.mark.parametrize(
+    "start_date", ["2026-11-01T00:00:00Z", "2026-11-01T00:00:00", "2026-11-01 00:00"]
+)
+def test_subscription_create_rejects_datetime_strings(start_date: str) -> None:
+    # Pydantic'in varsayılan date ayrıştırması bunları 2026-11-01'e çevirirdi.
+    for validate in (SubscriptionCreate.model_validate_json, _validate_python):
+        with pytest.raises(ValidationError) as excinfo:
+            validate(_subscription_json(start_date))
+        error = excinfo.value.errors()[0]
+        assert error["loc"] == ("startDate",)
+        assert error["type"] == "domain_rule"
+        assert error["msg"] == START_DATE_FORMAT_MESSAGE
+
+
+def _validate_python(raw_json: str) -> SubscriptionCreate:
+    # FastAPI gövdeyi json.loads sonrası Python modunda doğrular.
+    return SubscriptionCreate.model_validate(json.loads(raw_json))
+
+
+def test_subscription_create_accepts_date_only_string_in_json() -> None:
+    payload = SubscriptionCreate.model_validate_json(_subscription_json("2000-01-01"))
+    assert payload.start_date == date(2000, 1, 1)
+
+
+def test_subscription_create_openapi_schema_is_unchanged() -> None:
+    # Doğrulayıcı sözleşmeyi değiştirmez: startDate hâlâ `type: string, format: date`.
+    properties = SubscriptionCreate.model_json_schema(by_alias=True)["properties"]
+    prop = properties["startDate"]
+    assert prop["type"] == "string"
+    assert prop["format"] == "date"
+    assert "pattern" not in prop
 
 
 def test_subscription_from_record_and_utc_conversion() -> None:
