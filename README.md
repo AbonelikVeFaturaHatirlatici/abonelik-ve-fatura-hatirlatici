@@ -117,7 +117,10 @@ npm run android
 With the Docker backend (`http://localhost:8000`) and the Android app running:
 1. **Register & Log In (US-01, US-02):** Create a new account with an e-mail and password (at least 8 characters) and sign in to receive a JWT stored in `expo-secure-store`.
 2. **Add a Subscription (US-03, US-06, US-07):** Add a monthly or yearly subscription in TRY (e.g., `Netflix`, `229,99 TL`, monthly). The system calculates the next renewal date from `startDate`. Duplicate active subscriptions (same service name case-insensitively and same period) return `409 Conflict`.
-3. **Automatic Reminders (US-08, US-09):** If the next renewal date is within 3 days (or 1 day), the catch-up rule immediately generates the reminder record; open the **Hatırlatmalar (Reminders)** tab to view generated 3-day and 1-day reminders.
+3. **Automatic Reminders (US-08, US-09):** Reminders are generated only by the daily scheduled job at `09:00 Europe/Istanbul` (adding a subscription does not create a reminder immediately). To generate and view reminders immediately during verification (for a subscription whose next renewal is 3 days or 1 day away), trigger the daily job manually from the project root and then open the **Hatırlatmalar (Reminders)** tab:
+   ```bash
+   docker compose exec api python -c "from app.services.reminder_job import run_daily_reminder_job; from app.infra.notifier import MockNotifier; print(run_daily_reminder_job(MockNotifier()))"
+   ```
 4. **View Detail & Remove from Tracking (US-04, US-05):** Open a subscription card, confirm the warning *"Servisteki gerçek aboneliğiniz iptal edilmez"*, and remove it from tracking (`status: cancelled`). Existing reminders remain visible; no new reminders are generated.
 5. **Log Out (US-11):** Tap **Çıkış Yap** to clear the stored JWT and return to the authentication screen.
 
