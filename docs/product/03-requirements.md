@@ -443,25 +443,25 @@ All errors use `{ "code": "...", "message": "..." }` (C6). Invalid input is alwa
 
 ### 4.1 Traceability matrix
 
-The matrix links each requirement to its use case, story and GitHub issue, API operation, screen, acceptance scenarios (`AT-nn`, Product Owner identifiers), QA scenario family (`QA-*`, [QA test cases](../qa/test-cases.md)) and the quality requirements that constrain it. The **Evidence** column is filled with the link of the merged pull request or the test run as work is completed. "Sprint 3" means that nothing is implemented yet and the work is planned for Sprint 3; the cell is not filled in advance, because documented is not implemented, and implemented is not tested.
+The matrix links each requirement to its use case, story and GitHub issue, API operation, screen, acceptance scenarios (`AT-nn`, Product Owner identifiers), QA scenario family (`QA-*`, [QA test cases](../qa/test-cases.md)) and the quality requirements that constrain it. The **Evidence** column is filled with the link of the merged pull request or the test run as work is completed. "On the device: open" means that the automated tests pass but the Product Owner has not yet checked the scenario on a phone or emulator ([acceptance results](../qa/acceptance-test-results-sprint-3.md)). "Sprint 3" means that nothing is implemented yet and the work is planned for Sprint 3; the cell is not filled in advance, because documented is not implemented, and implemented is not tested.
 
 | Requirement | Use case | Story / issue | API operation | Screen | Acceptance | QA scenarios | Related NFR | Evidence |
 |---|---|---|---|---|---|---|---|---|
-| FR-01 | UC-01 | US-01 / #9 | `registerUser` | S1 | AT-01 to AT-03 | QA-AUTH-* | NFR-S1, NFR-S2 | Sprint 3 |
-| FR-02 | UC-02 | US-02 / #10 | `login` | S1 | AT-04 to AT-06 | QA-AUTH-* | NFR-S1, NFR-S3 | Sprint 3 |
-| FR-03 | UC-02, UC-04, UC-05 | US-02 / #10, US-04 / #12 | all protected operations | all | AT-07, AT-10, AT-11, AT-28 | QA-AUTH-* | NFR-S3 | Sprint 3 |
-| FR-04 | UC-03 | US-03 / #11 | `createSubscription` | S4 | AT-08, AT-09 | QA-SUB-* | NFR-P1, NFR-U1 | Sprint 3 |
-| FR-05 | UC-03 | US-06 / #14 | `createSubscription` (409) | S4 (error) | AT-12 to AT-15 | QA-SUB-* | NFR-R3 | Sprint 3 |
-| FR-06 | UC-03, UC-04, UC-07 | US-07 / #15 | domain logic; shown in create and list | S2, S3 | AT-18 to AT-21 | QA-DATE-* | NFR-R3, NFR-M2 | Domain function and unit tests: PR #4. API integration: Sprint 3 |
-| FR-07 | UC-04 | US-04 / #12 | `listSubscriptions` | S2 | AT-11 | QA-SUB-* | NFR-P1 | Sprint 3 |
-| FR-08 | UC-05 | US-04 / #12 | `getSubscription` | S3 | AT-10 | QA-SUB-* | NFR-P1 | Sprint 3 |
-| FR-09 | UC-06 | US-05 / #13 | `cancelSubscription` | S2, S3 (dialog) | AT-16, AT-17 | QA-SUB-* | NFR-U4 | Sprint 3 |
-| FR-10 | UC-07 | US-08 / #16 | scheduled job | S2 (badges), S5 | AT-22 to AT-24, AT-27 | QA-REM-* | NFR-R1, NFR-P3 | Pure rule and unit tests: PR #32. Daily job: Sprint 3 |
-| FR-11 | UC-07 | US-08 / #16 | scheduled job | n/a | AT-25, AT-30 | QA-REM-* | NFR-R1, NFR-R2 | Pure rule and unit tests (AT-25, AT-30): PR #32. Daily job: Sprint 3 |
-| FR-12 | UC-06, UC-07 | US-05 / #13, US-08 / #16 | `cancelSubscription`, job | S2, S3 | AT-26 | QA-REM-* | – | Sprint 3 |
-| FR-13 | UC-08 | US-09 / #17 | `listReminders` | S5 | AT-28, AT-29 | QA-REM-* | NFR-P1 | Sprint 3 |
-| FR-14 | UC-09 | US-11 | none (client only) | S1 | AT-31, AT-32 | (to be added by QA) | NFR-S5 | Sprint 3 |
-| FR-15 | UC-03 | US-03 / #11 | `createSubscription` | S4 | AT-33, AT-34 | (to be added by QA) | NFR-U1 | Sprint 3 |
+| FR-01 | UC-01 | US-01 / #9 | `registerUser` | S1 | AT-01 to AT-03 | QA-AUTH-* | NFR-S1, NFR-S2 | Backend: PR #65. Screen S1: PR #67. Tests AT-01 to AT-03: PR #91 (`test_auth_api.py`). |
+| FR-02 | UC-02 | US-02 / #10 | `login` | S1 | AT-04 to AT-06 | QA-AUTH-* | NFR-S1, NFR-S3 | Backend: PR #65. Screen S1: PR #67. Tests AT-04 to AT-06: PR #91 (`test_auth_api.py`). |
+| FR-03 | UC-02, UC-04, UC-05 | US-02 / #10, US-04 / #12 | all protected operations | all | AT-07, AT-10, AT-11, AT-28 | QA-AUTH-* | NFR-S3 | PR #65. Tests: PR #91 (AT-07, AT-10, AT-11), PR #96 (AT-28). |
+| FR-04 | UC-03 | US-03 / #11 | `createSubscription` | S4 | AT-08, AT-09 | QA-SUB-* | NFR-P1, NFR-U1 | Backend: PR #65, date format: PR #92. Screen S4: PR #67. Tests AT-08, AT-09: PR #91 (`test_subscriptions_api.py`). |
+| FR-05 | UC-03 | US-06 / #14 | `createSubscription` (409) | S4 (error) | AT-12 to AT-15 | QA-SUB-* | NFR-R3 | PR #65. Tests AT-12 to AT-15: PR #91 (`test_subscriptions_api.py`). Error message on S4 on the device: open. |
+| FR-06 | UC-03, UC-04, UC-07 | US-07 / #15 | domain logic; shown in create and list | S2, S3 | AT-18 to AT-21 | QA-DATE-* | NFR-R3, NFR-M2 | Domain function and unit tests: PR #4. API integration: PR #65. Tests AT-18 to AT-21: PR #96 (`test_renewal_api.py`). |
+| FR-07 | UC-04 | US-04 / #12 | `listSubscriptions` | S2 | AT-11 | QA-SUB-* | NFR-P1 | PR #65, screen S2: PR #67. Test AT-11: PR #91. List screen on the device: open. |
+| FR-08 | UC-05 | US-04 / #12 | `getSubscription` | S3 | AT-10 | QA-SUB-* | NFR-P1 | PR #65, screen S3: PR #67. Test AT-10: PR #91. |
+| FR-09 | UC-06 | US-05 / #13 | `cancelSubscription` | S2, S3 (dialog) | AT-16, AT-17 | QA-SUB-* | NFR-U4 | PR #65, screens S2 and S3: PR #67. Tests AT-17 and the API part of AT-16: PR #91. Warning text on S3 on the device: open. |
+| FR-10 | UC-07 | US-08 / #16 | scheduled job | S2 (badges), S5 | AT-22 to AT-24, AT-27 | QA-REM-* | NFR-R1, NFR-P3 | Pure rule and unit tests: PR #32. Daily job: PR #65. Tests AT-22 to AT-24, AT-27: PR #96 (`test_reminder_job.py`). |
+| FR-11 | UC-07 | US-08 / #16 | scheduled job | n/a | AT-25, AT-30 | QA-REM-* | NFR-R1, NFR-R2 | Pure rule and unit tests (AT-25, AT-30): PR #32. Daily job: PR #65. Tests: PR #96 (`test_reminder_job.py`). |
+| FR-12 | UC-06, UC-07 | US-05 / #13, US-08 / #16 | `cancelSubscription`, job | S2, S3 | AT-26 | QA-REM-* | – | PR #65. Job and API parts of AT-26: PR #96 (`test_reminder_job.py`, `test_reminders_api.py`). Check on the device: open. |
+| FR-13 | UC-08 | US-09 / #17 | `listReminders` | S5 | AT-28, AT-29 | QA-REM-* | NFR-P1 | PR #65, screen S5: PR #67. Tests AT-28, AT-29: PR #96 (`test_reminders_api.py`). S5 order on the device: open. |
+| FR-14 | UC-09 | US-11 | none (client only) | S1 | AT-31, AT-32 | (to be added by QA) | NFR-S5 | Log-out and session expiry: PR #87. Tests AT-31, AT-32: PR #93 (`AuthContext.test.tsx`, `AuthScreen.test.tsx`). Check on the device: open. |
+| FR-15 | UC-03 | US-03 / #11 | `createSubscription` | S4 | AT-33, AT-34 | (to be added by QA) | NFR-U1 | Screen S4: PR #67. Tests AT-33, AT-34: PR #93 (`validation.test.ts`). Check on the device: open. |
 
 Acceptance scenario identifiers AT-01 to AT-34 are defined in [06-product-backlog.md](06-product-backlog.md). The QA test plan uses its own identifiers (`QA-*`); QA maps each `AT` to its `QA` scenarios in the test cases. AT-31 to AT-34 are new in version 2.0.
 
@@ -485,7 +485,7 @@ Acceptance scenario identifiers AT-01 to AT-34 are defined in [06-product-backlo
 | 1 | The Architect confirms that FR-14 and FR-15 need no contract change (both are client-side) and that the five-screen structure (D-23) is acceptable for the mobile skeleton (T-05). | Architect | Sprint 2 review |
 | 2 | QA adds `QA-*` scenarios for AT-31 to AT-34 and maps every `AT` to a `QA` scenario. | QA | Sprint 3 planning |
 | 3 | The Implementation engineer confirms the minimum Android version (D-25) against the Expo SDK in use. | Implementation | Sprint 3 planning |
-| 4 | The Evidence column of section 4.1 is filled as pull requests merge. | PO | Sprint 3, continuous |
+| 4 | The Evidence column of section 4.1 is filled as pull requests merge. | PO | Done for merged work (1 Dec 2026); updated until the Sprint 3 submission |
 
 ### 5.2 Change procedure
 
