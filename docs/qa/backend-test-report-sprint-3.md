@@ -1,6 +1,14 @@
-# Sprint 3 Backend QA Test Report
+# Sprint 3 QA Test Report
 
-30 Kasım 2026 tarihinde Nadir'in #9, #10, #11–#14 ve #79 kapsamındaki testleri güncel `develop` değişiklikleriyle tekrar çalıştırıldı. Auth ve abonelik için eklenen 90 API testinin tamamı geçti. Tam backend paketi **254 başarılı, sıfır başarısız ve sıfır atlanan test** verdi. Birleşik satır kapsamı **%88,48** oldu.
+## Latest develop CI status — 2 December 2026
+
+Nadir'in bildirdiği son `develop` CI sonuçlarına göre backend satır kapsamı **%94** ve mobil test sonucu **153 başarılı test**tir. Bu değerler son `develop` koşusunun özetidir; aşağıdaki ekli makine çıktıları 30 Kasım'daki yerel koşunun tarihsel kanıtlarıdır ve son CI artifact'ı olarak değerlendirilmemelidir. Son CI run/commit bağlantısı bu rapor güncellemesi sırasında paylaşılmadığından burada ayrıca belirtilmemiştir.
+
+Bu sonuçlarla #79'un en az %50 backend kapsam hedefi karşılanmıştır. Mobilde 153 test geçtiği bilgisi ayrı bir mobil sonuçtur; backend coverage yüzdesine dahil değildir.
+
+## Historical local verification — 30 November 2026
+
+30 Kasım 2026 tarihinde Nadir'in #9, #10, #11–#14 ve #79 kapsamındaki testleri o tarihteki `develop` değişiklikleriyle tekrar çalıştırıldı. Auth ve abonelik için eklenen 90 API testinin tamamı geçti. Tam backend paketi **254 başarılı, sıfır başarısız ve sıfır atlanan test** verdi. Bu yerel koşunun birleşik satır kapsamı **%88,48** oldu.
 
 29 Kasım ilk koşusunda 209 testten 206'sı geçmiş, üç tarih doğrulaması başarısız olmuştu. Bu kontroller Emre'nin PR #92 düzeltmesi sonrası aynı beklentilerle geçti. Aşağıdaki kanıt dosyaları 30 Kasım yeniden doğrulamasına aittir.
 
@@ -20,7 +28,7 @@
 - [PR #81](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/81) zaten birleşmiş. Kabul testi ve kullanılabilirlik şablonları güncel `develop` içinde mevcut. GitHub'daki onay Buğra'ya ait. Nadir adına yeni review gönderilmedi.
 - Auth testleri `backend/tests/test_auth_api.py` içinde, AT-01–AT-07 için hazır. Parametreli örneklerle 49 test geçti. Parola hash'i veritabanından okundu ve Argon2 ile doğrulandı. Kayıt çakışması, 8 karakter sınırı, e-posta uzunluğu, harf duyarsız giriş, 24 saatlik JWT, bozuk/yanlış imzalı/süresi dolmuş token ve korumalı uçlar denetlendi.
 - Abonelik testleri `backend/tests/test_subscriptions_api.py` içinde, AT-08–AT-17'nin API bölümleri için hazır. 41 testin tamamı geçti. Oluşturma, sahiplik, liste sırası, iptal, eski hatırlatmaların korunması, yeniden ekleme ve PostgreSQL kısmi benzersiz indeksi denetlendi. Önceden başarısız üç tarih kontrolü aynı testlerle yeniden doğrulandı.
-- [#79](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/79) için kapsam eşiği ve yerel test koşusu başarılı. Rapor ve makine çıktıları güncellendi. Test PR'ının birleşmesi ve CI kanıtlarının eklenmesiyle görev teslimi tamamlanabilir.
+- [#79](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/79) kapsam hedefi son `develop` CI bildiriminde %94 ile karşılanmıştır; mobil sonuç 153 başarılı testtir. 30 Kasım yerel koşusu da %88,48 backend kapsam ve 254 başarılı test kanıtı sunar. Güncel CI artifact bağlantısı sonradan eklenirse denetim izi güçlenir.
 - AT-11 ve AT-16'nın mobil ekran bölümleri PO/Implementation tarafından ayrıca yürütülecek. Buğra'nın US-07/08/09 testlerini içeren PR #96 henüz test edilen `develop` sürümüne dahil değildir. Buradaki sonuçlar PR #96 öncesindeki backend paketine aittir. CI yapılandırması #83, PR #97 ile alınmıştır.
 
 ## Kapsam ve kanıt
