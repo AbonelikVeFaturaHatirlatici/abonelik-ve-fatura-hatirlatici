@@ -6,11 +6,15 @@ Nadir'in bildirdiği son `develop` CI sonuçlarına göre backend satır kapsam�
 
 Bu sonuçlarla #79'un en az %50 backend kapsam hedefi karşılanmıştır. Mobilde 153 test geçtiği bilgisi ayrı bir mobil sonuçtur; backend coverage yüzdesine dahil değildir.
 
+## Regression run after PRs #89 and #92 — 30 November 2026
+
+PR #89 (shared PostgreSQL test fixture) ve PR #92 (start-date validation fix) `develop`'a alındıktan sonra test paketi yeniden çalıştırıldı. Sonuç: **254 passed, 0 failed, 0 skipped**; birleşik backend satır kapsamı **722/816 (%88,48)**. Önceki koşuda başarısız olan üç tarih doğrulaması bu koşuda geçti. Makine çıktıları aşağıdaki tarihsel kanıt bağlantılarında korunmuştur.
+
 ## Historical local verification — 30 November 2026
 
 30 Kasım 2026 tarihinde Nadir'in #9, #10, #11–#14 ve #79 kapsamındaki testleri o tarihteki `develop` değişiklikleriyle tekrar çalıştırıldı. Auth ve abonelik için eklenen 90 API testinin tamamı geçti. Tam backend paketi **254 başarılı, sıfır başarısız ve sıfır atlanan test** verdi. Bu yerel koşunun birleşik satır kapsamı **%88,48** oldu.
 
-29 Kasım ilk koşusunda 209 testten 206'sı geçmiş, üç tarih doğrulaması başarısız olmuştu. Bu kontroller Emre'nin PR #92 düzeltmesi sonrası aynı beklentilerle geçti. Aşağıdaki kanıt dosyaları 30 Kasım yeniden doğrulamasına aittir.
+**Önceki koşu notu:** 29 Kasım koşusu PR #89 ve PR #92 `develop`'a birleşmeden önce alındı. Bu nedenle ortak PostgreSQL fixture'ı ve tarih doğrulama düzeltmesini içermiyordu; 209 testin 206'sı geçti, üç tarih doğrulaması başarısız oldu. 30 Kasım'daki yukarıdaki yeniden koşuda aynı üç doğrulama geçti. Aşağıdaki makine kanıt dosyaları 30 Kasım koşusuna aittir.
 
 ## Test edilen sürüm ve ortam
 
