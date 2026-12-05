@@ -4,7 +4,7 @@
 
 Sprint 3 kabul raporunda test edilen `develop` commit'i `52b918d` (PR #96 sonrası) için backend paketi **288 passed, 6 skipped** ve satır kapsamı **%94** olarak kaydedildi. Mobil Jest koşusunda **153 test geçti**. 2 Aralık tarihli Android cihaz kontrollerinden sonra güncel kabul raporu **34/34 senaryonun geçtiğini, 0 başarısız ve 0 kısmi senaryo kaldığını** kaydediyor. Son commit `5ac6fd4`, bu kabul sonuçlarını dokümante eden PR #104'tür; test edilen uygulama kodu `52b918d`'dir.
 
-Bu sonuçlarla #79'un en az %50 backend kapsam hedefi karşılanmıştır. Mobil test sayısı backend coverage yüzdesinden ayrıdır. Kesin mobil coverage yüzdesi repodaki kabul raporunda yer almıyor; GitHub Actions `mobile-coverage` artifact'ından alınmadan rapora yüzde olarak eklenmemelidir.
+Bu sonuçlarla #79'un en az %50 backend kapsam hedefi karşılanmıştır. Mobil test sayısı backend coverage yüzdesinden ayrıdır. 5 Aralık 2026 tarihli GitHub Actions `mobile-coverage` artifact'ında mobil kapsam **satırlarda %69,44** (475/684), **statement'larda %69,35** (498/718), **branch'lerde %66,66** (268/402) ve **fonksiyonlarda %67,25** (152/226) olarak ölçülmüştür. Artifact, Istanbul tarafından `2026-12-05T09:18:11.708Z` tarihinde oluşturulmuştur.
 
 ## Regression run after PRs #89 and #92 — 30 November 2026
 
