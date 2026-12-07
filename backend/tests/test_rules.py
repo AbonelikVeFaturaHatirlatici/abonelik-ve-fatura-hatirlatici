@@ -7,8 +7,10 @@ import pytest
 from app.domain.rules import (
     EMAIL_MAX_LENGTH,
     EMAIL_TOO_LONG_MESSAGE,
+    START_DATE_FORMAT_MESSAGE,
     START_DATE_RANGE_MESSAGE,
     DomainValidationError,
+    parse_start_date,
     start_date_bounds,
     validate_email_length,
     validate_start_date,
@@ -80,3 +82,47 @@ def test_email_of_255_characters_is_rejected_in_turkish():
 def test_email_length_ignores_surrounding_whitespace():
     email = "a" * (254 - len("@example.com")) + "@example.com"
     assert validate_email_length(f"  {email}  ") == f"  {email}  "
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("2000-01-01", date(2000, 1, 1)),
+        ("2026-01-31", date(2026, 1, 31)),
+        ("2028-02-29", date(2028, 2, 29)),
+    ],
+)
+def test_parse_start_date_accepts_date_only_strings(raw, expected):
+    assert parse_start_date(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "2026-11-01T00:00:00Z",  # sözleşme: date-only, saat/saat dilimi yok
+        "2026-11-01T00:00:00",
+        "2026-11-01T00:00:00+03:00",
+        "2026-11-01 00:00",
+        "2026-11-01Z",
+        "2026-11-01\n",  # `$` sondaki satır sonunu kabul ederdi; fullmatch etmez
+        " 2026-11-01",
+        "20261101",
+        "2026-1-5",
+        "01.11.2026",
+        "2026-02-30",  # biçim doğru, takvimde yok
+        "2026-13-01",
+        "٢٠٢٦-١١-٠١",  # Unicode rakamlar
+        "",
+    ],
+)
+def test_parse_start_date_rejects_non_date_only_strings(raw):
+    with pytest.raises(DomainValidationError) as excinfo:
+        parse_start_date(raw)
+    assert excinfo.value.field == "startDate"
+    assert excinfo.value.message == START_DATE_FORMAT_MESSAGE
+
+
+@pytest.mark.parametrize("raw", [1700000000, 20261101.0, None, True, date(2026, 11, 1)])
+def test_parse_start_date_rejects_non_strings(raw):
+    with pytest.raises(DomainValidationError):
+        parse_start_date(raw)

@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import { api } from '../data/api';
-import { isApiRequestError } from '../data/apiError';
 import type { Reminder, Subscription, SubscriptionCreate, Uuid } from '../types/api';
 import { useAuth } from './AuthContext';
 
@@ -49,8 +48,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }
 
   /**
-   * 401 her ekranda aynı ele alınır: token silinir, S1 açılır (FR-14).
    * Token'ı istemci kendisi ekler (src/data/api.ts); burada yalnızca oturum varlığı denetlenir.
+   * 401, httpApi → sessionEvents → AuthContext zincirinde merkezi olarak ele alınır (AT-32).
    */
   const run = useCallback(
     async <T,>(call: () => Promise<T>): Promise<T> => {
@@ -58,14 +57,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         expireSession();
         throw new Error('Oturum yok.');
       }
-      try {
-        return await call();
-      } catch (error) {
-        if (isApiRequestError(error) && error.status === 401) {
-          expireSession();
-        }
-        throw error;
-      }
+      return call();
     },
     [token, expireSession],
   );

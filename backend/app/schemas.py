@@ -33,6 +33,7 @@ from app.domain.rules import (
     DomainValidationError,
     normalize_email,
     normalize_service_name,
+    parse_start_date,
     validate_amount_kurus,
 )
 
@@ -123,14 +124,15 @@ class SubscriptionCreate(ApiModel):
 
     @field_validator("start_date", mode="before")
     @classmethod
-    def validate_start_date_string(cls, value: Any) -> Any:
-        # Sayı (unix timestamp vb.) gelirse sözleşme gereği doğrudan reddet
-        if not isinstance(value, str):
-            raise PydanticCustomError(
-                "date_from_datetime_inexact",
-                "Input should be a valid date",
-            )
-        return value
+    def parse_start_date_string(cls, value: Any) -> date:
+        # Yalnızca saatsiz YYYY-MM-DD kabul edilir. Pydantic'in kendi date ayrıştırması
+        # "2026-11-01T00:00:00Z" ve unix zaman damgasını da tarihe çevirdiği için ondan
+        # önce burada ayrıştırılır. Tarih aralığı "bugün"e bağlı olduğundan servis
+        # katmanında denetlenir (app.services.subscriptions.create_subscription).
+        try:
+            return parse_start_date(value)
+        except DomainValidationError as exc:
+            raise _domain_error(exc) from exc
 
     @field_validator("service_name", mode="before")
     @classmethod

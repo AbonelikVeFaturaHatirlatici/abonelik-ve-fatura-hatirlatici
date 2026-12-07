@@ -1,13 +1,13 @@
-# Sprint 1 and Sprint 2: Agile Process, Schedule and Impediment Log
+# Sprint 1 to Sprint 3: Agile Process, Schedule and Impediment Log
 
 | Field | Value |
 |---|---|
 | Project | Subscription Reminder (`abonelik-ve-fatura-hatirlatici`) |
 | Course | SENG 321 Software Engineering · Team 11 |
-| Milestone | [Sprint-1](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues?q=is%3Aissue+milestone%3ASprint-1) (15% of the course grade) · [Sprint-2](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues?q=is%3Aissue+milestone%3ASprint-2) (20%) |
-| Task reference | T-06, [Issue #24](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/24) (issue title: "Scrum Master: sprint takvimi ve toplantı düzeni", in English: sprint calendar and meeting routine) · Sprint 2: T-12, [Issue #62](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/62) |
+| Milestone | [Sprint-1](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues?q=is%3Aissue+milestone%3ASprint-1) (15% of the course grade) · [Sprint-2](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues?q=is%3Aissue+milestone%3ASprint-2) (20%) · [Sprint-3](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues?q=is%3Aissue+milestone%3ASprint-3) (25%) |
+| Task reference | T-06, [Issue #24](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/24) (issue title: "Scrum Master: sprint takvimi ve toplantı düzeni", in English: sprint calendar and meeting routine) · Sprint 2: T-12, [Issue #62](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/62) · Sprint 3: T-18, [Issue #86](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/86) |
 | Scrum Master | Yeter Nesibe Sakar (`@ynessakar`) |
-| Last updated | 19 November 2026 |
+| Last updated | 7 December 2026 |
 
 ---
 
@@ -45,9 +45,9 @@ Decision `D-22` records that invoices and bills are out of scope for the first r
 
 | Sprint | Start | Due | Status |
 |---|---|---|---|
-| Sprint 2 | Fri, 6 Nov 2026 | Tue, 24 Nov 2026 (set by the instructor) | Active |
+| Sprint 2 | Fri, 6 Nov 2026 | Tue, 24 Nov 2026 (set by the instructor) | Done: submitted on 24 Nov 2026 ([release `sprint2`](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/releases/tag/sprint2)); milestone `Sprint-2` 11/11 issues closed |
 
-Sprint 2 planning was held on Saturday, 14 November 2026, later than the routine in section 4.2 (Thursday before the sprint starts). The tasks and their owners follow version 2.0 of the [product backlog](../product/06-product-backlog.md) (section 6.2).
+Sprint 2 planning was held on Saturday, 14 November 2026, later than the routine in section 5.2 (Thursday before the sprint starts). The tasks and their owners follow version 2.0 of the [product backlog](../product/06-product-backlog.md) (section 6.2).
 
 ### 2.1 Deliverables and tasks
 
@@ -77,29 +77,125 @@ The Sprint 2 review is moved from Wednesday to Monday because the deadline is Tu
 | Sun, 22 Nov 2026 | Content freeze | All Sprint 2 documents in `develop`; only fixes after this date |
 | Mon, 23 Nov 2026, 21:00 | Sprint 2 Review (45 min) | Deliverables checked against the course rubric; usability results recorded; T-05 skeleton shown on the emulator |
 | Mon, 23 Nov 2026, 21:45 | Sprint 2 Retrospective (30 min) | Actions for Sprint 3 |
-| Mon, 23 Nov 2026, after the review | Release | `develop` merged into `main` by pull request, release `sprint2` created (T-13) |
-| Tue, 24 Nov 2026 | Submission | `docs/SPRINT-2-SUBMISSION.md` complete with evidence links |
+| Mon, 23 Nov 2026, after the review | Release | `main` merged into a release branch with the three conflicts resolved ([PR #72](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/72)), then `develop` merged into `main` with a merge commit ([PR #73](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/73), closes #63); release `sprint2` created (T-13) |
+| Tue, 24 Nov 2026 | Submission | `docs/SPRINT-2-SUBMISSION.md` ([PR #71](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/71)) and the `sprint2` source archive submitted on Microsoft Teams; #62 closed |
+
+### 2.3 Sprint 2 retrospective
+
+The retrospective planned for Mon, 23 Nov 2026, 21:45, was not held as a meeting. It was run in writing in the team group on Fri, 27 Nov 2026, with the three standard questions, before Sprint 3 work started.
+
+| Question | Points |
+|---|---|
+| What went well | All Sprint 2 deliverables were submitted on time; milestone `Sprint-2` closed at 11/11 issues. CI (`backend-test`, `openapi-lint`, `mobile-lint`) ran on every pull request. The Expo setup blocker (IMP-06) was resolved within one day. |
+| What did not go well | Sprint 2 planning was held on 14 Nov, eight days after the sprint started. The `develop` into `main` merge and the `sprint2` release were done on the night before the deadline, and the first attempt targeted `develop` instead of `main` (PR #72, then PR #73). Three pull requests (#56, #65, #68) were squash-merged, although the Git-Flow rule is a merge commit. |
+| Actions for Sprint 3 | 1. Critical-path tasks are finished first (#82, #83 by 30 Nov). 2. The release is done well before the deadline: the team targets 7 Dec for the 14 Dec deadline. 3. Pull requests are merged with "Create a merge commit". 4. A pull request gets its review within two days. Owner of the follow-up: Scrum Master, checked at the mid-sprint check on 2 Dec. |
 
 ---
 
-## 3. Course milestones
+## 3. Sprint 3 goal, scope and dates
+
+**Sprint goal.** Deliver the first working MVP: every story of the first release (US-01 to US-09 and US-11) works end to end on the Android app against the real backend, is proven by automated tests in a GitHub Actions pipeline with at least 50% unit-test coverage, and is accepted by the Product Owner.
+
+| Sprint | Start | Due | Status |
+|---|---|---|---|
+| Sprint 3 | Fri, 27 Nov 2026 | Mon, 14 Dec 2026 (set by the instructor); team target: Mon, 7 Dec 2026 | Done: submitted on 7 Dec 2026 ([release `sprint3`](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/releases/tag/sprint3)); acceptance tests 34/34 passed; backend coverage 94%, mobile coverage 69% |
+
+**Starting point.** Most of the code is already in `develop`: the seven API operations and the daily reminder job ([PR #65](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/65)), and the five screens ([PR #67](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/67)) with the typed API client, secure token storage, log-out and session-expiry handling ([PR #68](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/68)). What is missing is evidence: the API operations are not yet tested against a database, the app has not been run against the real backend, the mobile code has no unit tests, and the stories are still open. Sprint 3 therefore focuses on testing, integration and acceptance. Sprint 3 planning was held on Friday, 27 November 2026; the task assignment was shared with the team the same day.
+
+### 3.1 User stories
+
+A story issue is closed only when its automated tests pass in CI and the Product Owner marks its acceptance tests `Pass` in `docs/qa/acceptance-test-results-sprint-3.md` (Definition of Done, [backlog section 6](../product/06-product-backlog.md)).
+
+| Story | Issue | Points | Code owner | Tests (owner) | Acceptance tests |
+|---|---|---:|---|---|---|
+| US-01 Register | [#9](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/9) | 3 | Implementation | API tests (QA) | AT-01 to AT-03 |
+| US-02 Log in | [#10](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/10) | 5 | Implementation | API tests (QA) | AT-04 to AT-07 |
+| US-03 Add a subscription | [#11](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/11) | 3 | Implementation | API tests (QA), mobile unit tests (Implementation) | AT-08, AT-09, AT-33, AT-34 |
+| US-04 List and detail | [#12](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/12) | 5 | Implementation | API tests (QA) | AT-10, AT-11 |
+| US-05 Remove from tracking | [#13](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/13) | 3 | Implementation | API tests (QA) | AT-16, AT-17, AT-26 |
+| US-06 Prevent duplicates | [#14](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/14) | 2 | Implementation | API tests (QA) | AT-12 to AT-15 |
+| US-07 Renewal date | [#15](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/15) | 5 | Lead Architect | API tests (Architect) | AT-18 to AT-21 |
+| US-08 Two reminders | [#16](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/16) | 8 | Lead Architect | Job tests (Architect) | AT-22 to AT-27, AT-30 |
+| US-09 Reminder list | [#17](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/17) | 3 | Lead Architect | API tests (Architect) | AT-28, AT-29 |
+| US-11 Log out | [#69](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/69) | 2 | Implementation | End-to-end run (Implementation) | AT-31, AT-32 |
+
+US-10 ([#18](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/18), snooze) stays out of the first release (D-10).
+
+### 3.2 Tasks
+
+| Task | Issue | Work | Owner | Due |
+|---|---|---|---|---|
+| T-14 | [#82](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/82) | Backend test database fixture (`backend/tests/conftest.py`); all API tests depend on it | Lead Architect | Mon, 30 Nov |
+| T-15 | [#83](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/83) | CI: PostgreSQL service for `backend-test`, CI on push to `develop`, coverage report, mobile test step | DevOps | Mon, 30 Nov (database), Wed, 2 Dec (reports) |
+| T-16 | [#84](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/84) | Mobile unit tests with Jest | Implementation | Fri, 4 Dec |
+| T-17 | [#85](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/85) | Run the mobile app end to end against the real backend; fix found bugs | Implementation | Wed, 2 Dec (first run), Fri, 4 Dec (fixes) |
+| – | [#76](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/76) | Contrast and touch-target fixes from the Sprint 2 usability test | Implementation | Fri, 4 Dec |
+| – | [#79](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/79) | Unit tests with at least 50% coverage, coverage report and Sprint 3 test report | QA | Sat, 5 Dec |
+| – | [#74](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/74) | Run acceptance tests AT-01 to AT-34 on the MVP; update backlog status and SRS evidence | Product Owner | Wed, 2 Dec (backlog and SRS), Sat, 5 Dec (acceptance tests) |
+| – | [#75](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/75) | Re-run the usability test on the working app (moderated) | Product Owner | Sat, 5 Dec |
+| – | [#78](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/78) | Link to the working system | DevOps | Fri, 4 Dec |
+| T-18 | [#86](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/86) | Sprint 3 schedule, impediment log, mid-sprint check, demo video, review and retrospective | Scrum Master | Mon, 30 Nov (schedule), Sun, 6 Dec (review) |
+| – | [#77](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/77) | `docs/SPRINT-3-SUBMISSION.md` | Scrum Master | Mon, 7 Dec |
+| – | [#80](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/80) | `develop` merged into `main` with a merge commit, tag `sprint3` and GitHub release | DevOps (approval: Lead Architect) | Mon, 7 Dec |
+
+**Critical path.** T-14 (#82) and the database part of T-15 (#83) must be merged by Monday, 30 November: the API tests of US-01 to US-09 and the coverage target (#79) depend on them (IMP-08).
+
+### 3.3 Sprint 3 calendar
+
+| Date (TRT, UTC+3) | Event | Expected result |
+|---|---|---|
+| Wed, 25 Nov 2026 | Product Owner opens Sprint 3 issues #74 to #80 and the acceptance-test template ([PR #81](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/81)) | Acceptance tests and submission tasks visible |
+| Fri, 27 Nov 2026 | Sprint 3 Planning; issues #82 to #86 created | Scope, owners and due dates agreed |
+| Sat, 28 Nov 2026, 21:00 | Stand-up | No Sprint 3 branch or pull request yet; the team was reminded of the critical path (#82, #83) |
+| Sun, 29 Nov 2026 | Plan shortened | The team decided to finish the sprint by Mon, 7 Dec, one week before the instructor's deadline, to keep a buffer week (section 3.4) |
+| Sun, 29 Nov 2026 | First Sprint 3 merges | [PR #81](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/81) (acceptance template), [PR #87](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/87) (app on the real backend, US-11) and [PR #88](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/88) (contrast fixes, #76) merged; [PR #89](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/89) (test database fixture, #82) opened |
+| Mon, 30 Nov 2026 | Critical path | Done: test database fixture ([PR #89](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/89), #82), PostgreSQL in CI with coverage reports ([PR #97](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/97), #83), this schedule ([PR #90](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/90)); bugs found by the first API tests fixed the same day ([PR #92](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/92), #94, #95); mobile unit tests ([PR #93](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/93), #84) |
+| Wed, 2 Dec 2026, 21:00 | Mid-sprint check (30 min) | Done: all API tests merged ([PR #91](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/91), [PR #96](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/96)); README run guide ([PR #98](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/98), #78); acceptance results 25 passed, 9 open on the device ([PR #100](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/100)); backlog and SRS evidence updated ([PR #99](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/99)); device check on an Android phone by the Implementation engineer |
+| Fri, 4 Dec 2026 | Code and test freeze | Done: no code change after 1 Dec; only documentation pull requests after this date |
+| Sat, 5 Dec 2026 | Evidence | Done: acceptance tests 34/34 passed after the device checks ([PR #103](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/103), [PR #104](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/104)); QA report with backend coverage 94% and mobile coverage 69% ([PR #105](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/105), merged 6 Dec); demo video recorded |
+| Sun, 6 Dec 2026, 21:00 | Sprint 3 Review (45 min) | Done: MVP demonstrated; all ten stories accepted; each member presented their own work |
+| Sun, 6 Dec 2026, 21:45 | Sprint 3 Retrospective (30 min) | Done (section 3.5); usability test results added the same evening ([PR #106](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/106), #75) |
+| Mon, 7 Dec 2026 | Release and submission | Device-check screenshots attached to #85; all story and task issues closed (milestone `Sprint-3`: 34 closed, open only #77, #80, #86); `docs/SPRINT-3-SUBMISSION.md` and this calendar merged; `develop` merged into `main`, release `sprint3` (#80); submitted on Microsoft Teams |
+| Tue, 8 Dec to Mon, 14 Dec 2026 | Buffer week | Only work moved by the mid-sprint check or the review; resubmission on Teams if needed (multiple submissions are allowed); final deadline Mon, 14 Dec |
+
+The review and retrospective move from the routine Wednesday to Sunday, because the team target is Monday, 7 December.
+
+### 3.4 One-week target
+
+The team decided on Sun, 29 Nov 2026 to finish Sprint 3 by Mon, 7 Dec 2026 instead of the instructor's deadline of Mon, 14 Dec 2026. The week from 8 to 14 December is a buffer: at the mid-sprint check on 2 Dec the Scrum Master decides which late tasks, if any, move into it. Because no Sprint 3 branch had been opened by 29 Nov, the critical path (#82, #83) is the main schedule risk (IMP-08).
+
+Result: the target was met. The critical path was merged on 30 Nov, the code was complete on 1 Dec, the stories were accepted on 5 Dec and the review was held on 6 Dec. The buffer week was not needed.
+
+### 3.5 Sprint 3 retrospective
+
+Held on Sun, 6 Dec 2026, after the review, with the three standard questions.
+
+| Question | Points |
+|---|---|
+| What went well | The team agreed that the sprint went well. The one-week target was met: the critical path (test fixture, PostgreSQL in CI) was merged on 30 Nov, all stories were accepted on 5 Dec. The first API tests found two real bugs (#94, #95); they were fixed the same day (PR #92) and the tests passed afterwards, so CI history shows the full find-fix-verify loop. Coverage is well above the target (backend 94%, mobile 69%). Sprint 2 actions 1 and 2 (critical path first, release before the deadline) were followed. |
+| What did not go well | Every member named the same problem: pull requests waited too long for review. Approved pull requests waited about a day to be merged (#91, #96), and documentation pull requests waited up to two days for approval (#103, #104). Most pull requests were still squash-merged, although Sprint 2 action 3 asked for merge commits. The screenshots of the device check (2 Dec) were attached to issue #85 only on 7 Dec. |
+| Actions for the final submission | 1. A pull request is reviewed within 24 hours of opening; the author names the reviewer in the team group when opening it. 2. The author merges an approved pull request the same day, with "Create a merge commit". 3. Evidence (screenshots, videos, CI links) is attached to the issue or pull request it belongs to, not only shared in the group. 4. The Scrum Master checks open pull requests every evening and reminds the reviewer. |
+
+---
+
+## 4. Course milestones
 
 | Milestone | Start | Due | Course week | Weight | Focus |
 |---|---|---|---|---|---|
 | Sprint 1 | Thu, 22 Oct 2026 | Thu, 5 Nov 2026 | Week 2 | 15% | Project foundation and contract first (section 1.1). |
 | Sprint 2 | Fri, 6 Nov 2026 | **Tue, 24 Nov 2026** | Week 5 | 20% | Detailed requirements (SRS), non-functional requirements, Figma prototypes and user flows, C4 model and UML architecture, and the Android application skeleton (T-05, issue #23). |
-| Sprint 3 | Fri, 27 Nov 2026 | Thu, 17 Dec 2026 | Week 8 | 25% | First working MVP (stories US-01 to US-09) and a GitHub Actions pipeline with at least 50% unit-test coverage. |
+| Sprint 3 | Fri, 27 Nov 2026 | **Mon, 14 Dec 2026** | Week 8 | 25% | First working MVP (stories US-01 to US-09 and US-11), a GitHub Actions pipeline and automated unit tests with at least 50% code coverage (section 3). |
 | Final submission | Fri, 18 Dec 2026 | Thu, 31 Dec 2026 | Week 10 | 40% | Live product started with one `docker-compose` command, integration and end-to-end test report, SonarQube report, live demonstration and architectural defense. |
 
-Week numbers and weights are taken from the course project specification. The calendar dates are computed from the Sprint 1 due date (5 Nov 2026, end of Week 2), so that each sprint ends on a Thursday of the week named in the specification. Exception: the instructor set the Sprint 2 submission deadline to Tuesday, 24 November 2026; the earlier computed date (26 November) is no longer valid (IMP-07).
+Week numbers and weights are taken from the course project specification. The calendar dates are computed from the Sprint 1 due date (5 Nov 2026, end of Week 2), so that each sprint ends on a Thursday of the week named in the specification. Exception: the instructor set the Sprint 2 submission deadline to Tuesday, 24 November 2026; the earlier computed date (26 November) is no longer valid (IMP-07). The instructor set the Sprint 3 deadline to Monday, 14 December 2026, instead of the computed Thursday, 17 December (IMP-09).
 
 ---
 
-## 4. Ceremonies and meeting routine
+## 5. Ceremonies and meeting routine
 
 All six team members attend every ceremony. Synchronous meetings run on Google Meet. Asynchronous updates go to the team WhatsApp group and to comments on the GitHub issues.
 
-### 4.1 Sprint 1 calendar
+### 5.1 Sprint 1 calendar
 
 The dates below are the planned schedule.
 
@@ -110,7 +206,7 @@ The dates below are the planned schedule.
 | Sprint 1 Review | Wed, 4 Nov 2026, 21:00 | 45 min | Check all six deliverables against the course rubric, confirm the CI checks `backend-test` and `openapi-lint`, and complete `docs/SPRINT-1-SUBMISSION.md`. |
 | Sprint 1 Retrospective | Wed, 4 Nov 2026, 21:45 | 30 min | What went well, what to improve, concrete actions for Sprint 2 (for example workload balance between mobile and backend, risk R1 in the proposal). |
 
-### 4.2 Recurring routine
+### 5.2 Recurring routine
 
 | Ceremony | When | Duration | Channel |
 |---|---|---|---|
@@ -122,17 +218,17 @@ The dates below are the planned schedule.
 
 Sunday has no scheduled stand-up.
 
-### 4.3 Rules
+### 5.3 Rules
 
 1. **Stand-up questions.** What did I complete since the last check-in (issue or pull request)? What will I do next? Is anything blocking me?
-2. **Blockers.** A blocker raised in a stand-up is labelled `blocked` on its GitHub issue and recorded in the impediment log (section 5) by the Scrum Master.
+2. **Blockers.** A blocker raised in a stand-up is labelled `blocked` on its GitHub issue and recorded in the impediment log (section 6) by the Scrum Master.
 3. **Planning.** The Product Owner presents the prioritized backlog. The team checks dependencies (Lead Architect's notes on the issues, ADR-002, `api/openapi.yaml`), confirms the story points by planning poker, and assigns each story to an owner (GitHub assignee). The backlog owner column is updated afterwards to match the GitHub assignees.
 4. **Definition of Ready and Definition of Done.** See [backlog section 6](../product/06-product-backlog.md).
 5. **Review.** Every pull request needs at least one approval from a teammate who is not the author and passing required checks before it is merged into `develop`.
 
 ---
 
-## 5. Impediment log
+## 6. Impediment log
 
 Blockers are tracked with the `blocked` label on GitHub issues and recorded here.
 
@@ -142,13 +238,16 @@ Blockers are tracked with the `blocked` label on GitHub issues and recorded here
 | IMP-02 | 2026-10-31 | `@ynessakar` | Process (T-06) | Milestone tracking of the setup tasks (T-01 to T-06) and the backlog stories (US-01 to US-10) had to be aligned. | Tasks and stories linked to the `Sprint-1` milestone, so that both appear in one milestone view. | `@ynessakar`, `@ybyaman` | Resolved |
 | IMP-03 | 2026-10-31 | `@ybyaman` | Repository | The repository had to move to the `AbonelikVeFaturaHatirlatici` organization; documents still pointed to the old address. | Repository moved; links in the Git-Flow document, the proposal and the submission file updated. | `@ybyaman` | Resolved |
 | IMP-04 | 2026-10-31 | `@ybyaman` | Requirements (US-08) | The reminder late-addition rule in the product documents differed from ADR-002 (catch-up behaviour). | Decision `D-02` rewritten to follow ADR-002 and merged with PR #35. | `@zsudedeveli`, `@ybyaman` | Resolved |
-| IMP-05 | 2026-10-31 | `@ybyaman` | Workload (T-05) | Backend and mobile implementation rest on a single member (`@Faldozn`); bottleneck risk. | Proposed, to be confirmed at Sprint 2 planning: the Architect and the DevOps engineer support the core backend endpoints in Sprint 2 and Sprint 3. Sprint 2 update: the Figma prototype moved to the Product Owner and the Expo project setup to DevOps, so that the Implementation engineer works only on T-05. | `@ybyaman`, `@AhmeTalhAkyol` | Monitoring |
+| IMP-05 | 2026-10-31 | `@ybyaman` | Workload (T-05) | Backend and mobile implementation rest on a single member (`@Faldozn`); bottleneck risk. | Proposed, to be confirmed at Sprint 2 planning: the Architect and the DevOps engineer support the core backend endpoints in Sprint 2 and Sprint 3. Sprint 2 update: the Figma prototype moved to the Product Owner and the Expo project setup to DevOps, so that the Implementation engineer works only on T-05. Sprint 3 update: the backend API was delivered in PR #65; the API tests are shared between QA and the Architect, and the CI work goes to DevOps, so that the Implementation engineer works on the mobile app only. | `@ybyaman`, `@AhmeTalhAkyol` | Monitoring |
 | IMP-06 | 2026-11-18 | `@ynessakar` | Mobile setup (T-05) | The Expo project setup in `mobile/`, planned to be merged by 17 Nov 2026, has not started. The Android skeleton (T-05, #23) cannot start without it. | DevOps sets up the Expo TypeScript project with lint and type checks by 19 Nov 2026. Done: [PR #64](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/64) (Expo scaffold and `mobile-lint` CI check) merged on 19 Nov 2026. | `@AhmeTalhAkyol`, `@Faldozn` | Resolved |
 | IMP-07 | 2026-11-18 | `@ynessakar` | Schedule | The Sprint 2 due date in this document (26 Nov) differed from the instructor's deadline (24 Nov). | Calendar, review and retrospective dates moved to the 24 Nov deadline (section 2.2); milestone `Sprint-2` set to 24 Nov. | `@ynessakar` | Resolved |
+| IMP-08 | 2026-11-27 | `@ynessakar` | Testing and CI (Sprint 3) | The API operations are not tested against a database: the existing 75 backend tests cover pure functions, schemas and error messages only, and the `backend-test` CI job has no database. The API tests of US-01 to US-09 and the coverage target cannot start. | Test database fixture by the Architect ([#82](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/82)) and PostgreSQL service in CI by DevOps ([#83](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/83)), both due Mon, 30 Nov 2026. The fixture skips database tests when PostgreSQL is not reachable, so #83 must also set `REQUIRE_TEST_DB=1` in CI; otherwise the tests are skipped and do not count towards coverage. 29 Nov: fixture ready in PR #89; #83 not started. 30 Nov: resolved, fixture merged (PR #89) and PostgreSQL service with `REQUIRE_TEST_DB=1` added to CI (PR #97); database tests run in CI from this date. | `@ybyaman`, `@AhmeTalhAkyol` | Resolved |
+| IMP-09 | 2026-11-27 | `@ynessakar` | Schedule | The Sprint 3 due date in this document (17 Dec) differed from the instructor's deadline (14 Dec). | Sprint 3 calendar built around 14 Dec, with a team target of 7 Dec (sections 3.3 and 3.4); milestone `Sprint-3` set to 14 Dec. | `@ynessakar` | Resolved |
+| IMP-10 | 2026-12-03 | `@ynessakar` | Review flow (Sprint 3) | Approved pull requests waited about a day to be merged, and documentation pull requests waited up to two days for approval (#91, #96, #103, #104). | Daily reminders in the team group; reviewers named per pull request (CODEOWNERS). Retrospective actions for the final (section 3.5). | `@ynessakar` | Resolved (all merged by 6 Dec) |
 
 ---
 
-## 6. Evidence and related documents
+## 7. Evidence and related documents
 
 - Sprint 1 submission document: [`docs/SPRINT-1-SUBMISSION.md`](../SPRINT-1-SUBMISSION.md)
 - Sprint 2 submission document: [`docs/SPRINT-2-SUBMISSION.md`](../SPRINT-2-SUBMISSION.md)
@@ -161,3 +260,5 @@ Blockers are tracked with the `blocked` label on GitHub issues and recorded here
 - Sprint 1 milestone (issues #9 to #24): [Sprint-1](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues?q=is%3Aissue+milestone%3ASprint-1)
 - Sprint 2 milestone (issues #23, #57 to #63): [Sprint-2](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues?q=is%3Aissue+milestone%3ASprint-2)
 - Sprint 2 pull requests: [#64](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/64) (Expo scaffold and mobile CI), [#54](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/54) (C4), [#55](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/55) (UML), [#56](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/56) (SRS, NFR, backlog, user flows)
+- Sprint 3 milestone (issues #9 to #17, #69, #74 to #80, #82 to #86): [Sprint-3](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues?q=is%3Aissue+milestone%3ASprint-3)
+- Sprint 3 acceptance test results: [`acceptance-test-results-sprint-3.md`](../qa/acceptance-test-results-sprint-3.md) ([PR #81](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/81))
