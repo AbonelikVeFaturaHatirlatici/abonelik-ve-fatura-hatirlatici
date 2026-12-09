@@ -21,26 +21,22 @@ The working MVP consists of two parts:
 #### 1. Prerequisites
 Only **Docker Desktop** (with Docker Compose) is required to run the backend and database. You do not need to install Python or PostgreSQL on your host machine.
 
-#### 2. Environment Variables (`.env`)
-After cloning the repository, create `backend/.env` from the example template:
+#### 2. Environment Variables (`.env`, Optional for Docker)
+You do **not** need a `.env` file to run with Docker Compose — on first startup without `JWT_SECRET`, the container automatically generates a cryptographically random 256-bit `JWT_SECRET` and persists it in the `api_secrets` Docker volume.
+
+If you want to customize environment variables (for example, to provide your own `JWT_SECRET`), copy the template to `backend/.env` and set a strong secret (at least 32 characters; placeholder values are rejected):
 
 ```bash
 # Linux / macOS
 cp backend/.env.example backend/.env
+openssl rand -hex 32   # paste into JWT_SECRET in backend/.env
 
 # Windows (PowerShell)
 Copy-Item backend/.env.example backend/.env
+-join ((1..32) | ForEach-Object { "{0:x2}" -f (Get-Random -Maximum 256) })
 ```
 
-> **Note:** `backend/.env` is ignored by git (`.gitignore`) and must never be committed. You **must** set a strong random `JWT_SECRET` (at least 32 characters) in `backend/.env` before starting the backend; the server refuses to start with an empty or placeholder secret. Generate one with:
->
-> ```bash
-> # Linux / macOS (or Git Bash)
-> openssl rand -hex 32
->
-> # Windows (PowerShell)
-> -join ((1..32) | ForEach-Object { "{0:x2}" -f (Get-Random -Maximum 256) })
-> ```
+> **Note:** `backend/.env` is ignored by git (`.gitignore`) and must never be committed.
 
 #### 3. Build and Start the Containers
 From the project root directory, run:
@@ -87,7 +83,7 @@ If `http://localhost:8000/health` returns `{"status": "ok"}`, the backend API an
   ```bash
   docker compose down -v
   ```
-  > **WARNING:** The `-v` flag removes the `postgres_data` volume and deletes all stored users, subscriptions, and reminders.
+  > **WARNING:** The `-v` flag removes the `postgres_data` and `api_secrets` volumes (deleting all stored data and the auto-generated `JWT_SECRET`).
 
 ---
 

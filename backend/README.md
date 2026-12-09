@@ -8,15 +8,15 @@ Projeyi sıfırdan çalıştırmak için yalnızca **Docker Desktop** yeterlidir
 Proje kök dizininde:
 
 ```bash
-# .env dosyasını oluştur (git'e girmez) ve en az 32 karakterlik JWT_SECRET üretip yaz:
-#   openssl rand -hex 32
-cp backend/.env.example backend/.env
-
-# Üretim modunda başlat (root olmayan kullanıcı, --reload ve bind mount kapalı)
+# Tek komutla üretim modunda başlat (.env zorunlu değildir; JWT_SECRET yoksa
+# konteyner açılışta rastgele 256-bit anahtar üretip api_secrets volume'unda saklar)
 docker compose up -d --build
 
 # Geliştirme modunda başlat (bind mount + --reload)
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+
+# İsteğe bağlı: özel JWT_SECRET vermek için backend/.env oluşturabilirsiniz:
+#   cp backend/.env.example backend/.env   # JWT_SECRET için: openssl rand -hex 32
 ```
 
 Doğrulama: `http://localhost:8000/health` -> `{"status": "ok"}` (HTTP 200)

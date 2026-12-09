@@ -28,11 +28,14 @@ services:
       db:
         condition: service_healthy
     env_file:
-      - ./backend/.env
+      - path: ./backend/.env
+        required: false
     environment:
       DATABASE_URL: postgresql://abonelik:abonelik@db:5432/abonelik
     ports:
       - "8000:8000"
+    volumes:
+      - api_secrets:/var/lib/abonelik
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
       interval: 10s
@@ -42,3 +45,4 @@ services:
 
 volumes:
   postgres_data:
+  api_secrets:
