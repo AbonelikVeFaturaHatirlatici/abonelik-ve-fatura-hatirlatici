@@ -12,6 +12,15 @@ INSECURE_JWT_SECRETS = frozenset(
 MIN_JWT_SECRET_LENGTH = 32
 
 
+def _load_database_url() -> str:
+    url = (os.getenv("DATABASE_URL") or "").strip()
+    if not url:
+        raise RuntimeError(
+            "DATABASE_URL ortam değişkeni tanımlanmalıdır (örn. backend/.env)."
+        )
+    return url
+
+
 def _load_jwt_secret() -> str:
     raw = os.getenv("JWT_SECRET")
     if not (raw or "").strip():
@@ -45,10 +54,7 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
-            DATABASE_URL=os.getenv(
-                "DATABASE_URL",
-                "postgresql://abonelik:abonelik@localhost:5432/abonelik",
-            ),
+            DATABASE_URL=_load_database_url(),
             JWT_SECRET=_load_jwt_secret(),
             JWT_EXPIRE_MINUTES=int(os.getenv("JWT_EXPIRE_MINUTES", "1440")),
             TZ=os.getenv("TZ", "Europe/Istanbul"),
