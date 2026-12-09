@@ -1,23 +1,56 @@
 import os
 from dataclasses import dataclass
 
+INSECURE_JWT_SECRETS = frozenset(
+    {
+        "degistir-beni-uzun-rastgele-bir-deger",
+        "change-me",
+        "changeme",
+        "secret",
+    }
+)
+MIN_JWT_SECRET_LENGTH = 32
+
+
+def _load_jwt_secret() -> str:
+    secret = (os.getenv("JWT_SECRET") or "").strip()
+    if not secret or secret.lower() in INSECURE_JWT_SECRETS:
+        raise RuntimeError(
+            "JWT_SECRET ortam değişkeni tanımlanmalı ve varsayılan/yer tutucu değer "
+            "kullanılmamalıdır. Örnek üretim komutu: openssl rand -hex 32"
+        )
+    if len(secret) < MIN_JWT_SECRET_LENGTH:
+        raise RuntimeError(
+            f"JWT_SECRET en az {MIN_JWT_SECRET_LENGTH} karakter olmalıdır. "
+            "Örnek üretim komutu: openssl rand -hex 32"
+        )
+    return secret
+
 
 @dataclass(frozen=True)
 class Settings:
-    DATABASE_URL: str = os.getenv(
-        "DATABASE_URL", "postgresql://abonelik:abonelik@localhost:5432/abonelik"
-    )
-    JWT_SECRET: str = os.getenv("JWT_SECRET", "degistir-beni-uzun-rastgele-bir-deger")
-    JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "1440"))
-    TZ: str = os.getenv("TZ", "Europe/Istanbul")
+    DATABASE_URL: str
+    JWT_SECRET: str
+    JWT_EXPIRE_MINUTES: int
+    TZ: str
     # Günlük hatırlatma zamanlayıcısı; testlerde veya ikinci bir API kopyasında "false" yapılır.
-    SCHEDULER_ENABLED: bool = os.getenv(
-        "SCHEDULER_ENABLED", "true"
-    ).strip().lower() in (
-        "1",
-        "true",
-        "yes",
-    )
+    SCHEDULER_ENABLED: bool
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        return cls(
+            DATABASE_URL=os.getenv(
+                "DATABASE_URL",
+                "postgresql://abonelik:abonelik@localhost:5432/abonelik",
+            ),
+            JWT_SECRET=_load_jwt_secret(),
+            JWT_EXPIRE_MINUTES=int(os.getenv("JWT_EXPIRE_MINUTES", "1440")),
+            TZ=os.getenv("TZ", "Europe/Istanbul"),
+            SCHEDULER_ENABLED=os.getenv("SCHEDULER_ENABLED", "true")
+            .strip()
+            .lower()
+            in ("1", "true", "yes"),
+        )
 
 
-settings = Settings()
+settings = Settings.from_env()

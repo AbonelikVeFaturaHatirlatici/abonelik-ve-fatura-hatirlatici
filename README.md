@@ -21,18 +21,22 @@ The working MVP consists of two parts:
 #### 1. Prerequisites
 Only **Docker Desktop** (with Docker Compose) is required to run the backend and database. You do not need to install Python or PostgreSQL on your host machine.
 
-#### 2. Environment Variables (`.env`)
-After cloning the repository, create `backend/.env` from the example template:
+#### 2. Environment Variables (`.env`, Optional for Docker)
+You do **not** need a `.env` file to run with Docker Compose — on first startup without `JWT_SECRET`, the container automatically generates a cryptographically random 256-bit `JWT_SECRET` and persists it in the `api_secrets` Docker volume.
+
+If you want to customize environment variables (for example, to provide your own `JWT_SECRET`), copy the template to `backend/.env` and set a strong secret (at least 32 characters; placeholder values are rejected):
 
 ```bash
 # Linux / macOS
 cp backend/.env.example backend/.env
+openssl rand -hex 32   # paste into JWT_SECRET in backend/.env
 
 # Windows (PowerShell)
 Copy-Item backend/.env.example backend/.env
+-join ((1..32) | ForEach-Object { "{0:x2}" -f (Get-Random -Maximum 256) })
 ```
 
-> **Note:** `backend/.env` is ignored by git (`.gitignore`) and must never be committed. Default values in `backend/.env.example` work out of the box with Docker Compose; you can replace `JWT_SECRET` with any random secret string for local runs.
+> **Note:** `backend/.env` is ignored by git (`.gitignore`) and must never be committed.
 
 #### 3. Build and Start the Containers
 From the project root directory, run:
@@ -41,9 +45,14 @@ From the project root directory, run:
 docker compose up -d --build
 ```
 
-This command starts two containers:
+This command starts two containers in **production mode** (non-root `appuser`, no `--reload`, no host bind mount, healthchecks enabled on both services):
 - **`abonelik_db` (`postgres:16-alpine`):** PostgreSQL 16 database on port `5432` with a healthcheck (`pg_isready`) and timezone `Europe/Istanbul`.
-- **`abonelik_api` (FastAPI + Uvicorn):** Waits until PostgreSQL is healthy, automatically runs **`alembic upgrade head`** to apply all database migrations, starts the daily reminder scheduler (`09:00 Europe/Istanbul`), and serves the REST API on port `8000`.
+- **`abonelik_api` (FastAPI + Uvicorn):** Waits until PostgreSQL is healthy, automatically runs **`alembic upgrade head`** to apply all database migrations, starts the daily reminder scheduler (`09:00 Europe/Istanbul`), and serves the REST API on port `8000` with a `/health` healthcheck.
+
+For **development mode** (hot-reload with `--reload` and `./backend:/app` bind mount):
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
 
 Useful container commands:
 ```bash
@@ -74,7 +83,7 @@ If `http://localhost:8000/health` returns `{"status": "ok"}`, the backend API an
   ```bash
   docker compose down -v
   ```
-  > **WARNING:** The `-v` flag removes the `postgres_data` volume and deletes all stored users, subscriptions, and reminders.
+  > **WARNING:** The `-v` flag removes the `postgres_data` and `api_secrets` volumes (deleting all stored data and the auto-generated `JWT_SECRET`).
 
 ---
 
