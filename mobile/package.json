@@ -40,7 +40,8 @@
     "mock:api": "npx --yes @stoplight/prism-cli@5 mock ../api/openapi.yaml --port 8000 --host 0.0.0.0",
     "test:prism": "tsx scripts/prism-auth-smoke.ts",
     "test": "jest",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "test:e2e": "tsx scripts/backend-e2e.ts"
   },
   "private": true,
   "jest": {
