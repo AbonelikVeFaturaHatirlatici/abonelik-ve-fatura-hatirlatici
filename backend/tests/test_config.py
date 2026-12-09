@@ -43,3 +43,15 @@ def test_jwt_secret_valid_loads_and_strips(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setenv("JWT_SECRET", f"  {valid}  ")
     loaded = Settings.from_env()
     assert loaded.JWT_SECRET == valid
+
+
+def test_jwt_secret_loads_from_file_when_env_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    valid = "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809"
+    secret_path = tmp_path / "jwt_secret"
+    secret_path.write_text(f"{valid}\n", encoding="utf-8")
+    monkeypatch.delenv("JWT_SECRET", raising=False)
+    monkeypatch.setenv("JWT_SECRET_FILE", str(secret_path))
+    loaded = Settings.from_env()
+    assert loaded.JWT_SECRET == valid

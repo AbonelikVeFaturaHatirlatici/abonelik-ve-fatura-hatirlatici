@@ -164,6 +164,7 @@ Requires PostgreSQL running locally (e.g., via `docker compose up -d db`). The t
 
 ```bash
 cd backend
+pip install -r requirements-dev.txt
 ruff check .
 REQUIRE_TEST_DB=1 pytest --cov=app --cov-fail-under=50 --cov-report=term-missing
 ```

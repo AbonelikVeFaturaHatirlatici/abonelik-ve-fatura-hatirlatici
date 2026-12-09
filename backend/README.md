@@ -36,6 +36,7 @@ uvicorn app.main:app --reload
 
 ## Test ve Lint
 ```bash
+pip install -r requirements-dev.txt
 ruff check .
 pytest --cov=app --cov-fail-under=50
 ```
