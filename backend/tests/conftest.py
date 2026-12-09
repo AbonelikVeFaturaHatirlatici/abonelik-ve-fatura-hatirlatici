@@ -53,6 +53,9 @@ def _test_database_url() -> str:
 TEST_DATABASE_URL = _test_database_url()
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["SCHEDULER_ENABLED"] = "false"
+os.environ.setdefault(
+    "JWT_SECRET", "test-only-jwt-secret-key-not-for-production-32bytes"
+)
 
 from alembic.config import Config
 from fastapi.testclient import TestClient
