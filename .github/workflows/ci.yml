@@ -113,3 +113,43 @@ jobs:
         with:
           name: mobile-coverage
           path: mobile/coverage/
+
+  sonarcloud:
+    name: sonarcloud
+    needs: [backend-test, mobile-lint]
+    # Fork'lardan gelen PR'larda gizli anahtar yoktur; analiz atlanır.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download backend coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend
+      - name: Download mobile coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: mobile-coverage
+          path: mobile/coverage
+      - name: Make coverage paths relative to the repository root
+        run: |
+          # coverage.py: dosya adları app/ köküne göre; lcov: mobile/ köküne göre
+          sed -i -e 's#<source>[^<]*</source>#<source>.</source>#' \
+                 -e 's#filename="#filename="backend/app/#' backend/coverage.xml
+          sed -i 's#^SF:#SF:mobile/#' mobile/coverage/lcov.info
+      - name: SonarCloud scan
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+      - name: SonarCloud skipped
+        if: env.SONAR_TOKEN == ''
+        run: echo "::warning::SONAR_TOKEN tanımlı değil, SonarCloud analizi atlandı."
