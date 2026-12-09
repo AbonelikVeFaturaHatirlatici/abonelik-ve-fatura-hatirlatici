@@ -6,7 +6,7 @@ Contents: 1. Class diagram · 2. Sequence diagrams (login, create subscription, 
 
 ## 1. Class diagram
 
-Scope: User, Subscription, Reminder, Period and NotificationPort. The domain types (`Period`, `DueReminder`) are pure code; `User`, `Subscription` and `Reminder` correspond to the database tables.
+Scope: User, Subscription, Reminder, Period and NotificationPort. The domain types (`Period`, `DueReminder`, `ReminderNotification`) are pure code; `User`, `Subscription` and `Reminder` correspond to the database tables.
 
 ```mermaid
 classDiagram
@@ -58,12 +58,22 @@ classDiagram
         +int daysBefore
         +date remindOn
     }
+    class ReminderNotification {
+        <<value object>>
+        +UUID reminderId
+        +UUID userId
+        +UUID subscriptionId
+        +string serviceName
+        +int amountKurus
+        +date renewalDate
+        +int daysBefore
+    }
     class NotificationPort {
         <<interface>>
-        +send(reminder)
+        +send_reminder(notification)
     }
     class MockNotifier {
-        +send(reminder)
+        +send_reminder(notification)
     }
     class ReminderJob {
         +run(today)
@@ -77,12 +87,13 @@ classDiagram
     ReminderJob ..> DueReminder : computes with due_reminders(...)
     ReminderJob --> NotificationPort : uses
     NotificationPort <|.. MockNotifier
+    NotificationPort ..> ReminderNotification : receives
     ReminderJob ..> Reminder : saves
     DueReminder ..> Period : next_renewal(start, period, after)
 ```
 
 Notes:
-- `User`, `Subscription` and `Reminder` match `backend/app/infra/models.py`, and `Period` and `DueReminder` match `backend/app/domain/`. `ReminderJob` is implemented by the functions in `backend/app/services/reminder_job.py`, `NotificationPort` by `backend/app/domain/notifications.py` and `MockNotifier` by `backend/app/infra/notifier.py`.
+- `User`, `Subscription` and `Reminder` match `backend/app/infra/models.py`, and `Period` and `DueReminder` match `backend/app/domain/`. `ReminderJob` is implemented by the functions in `backend/app/services/reminder_job.py`, `NotificationPort` and `ReminderNotification` by `backend/app/domain/notifications.py` and `MockNotifier` by `backend/app/infra/notifier.py`. `MockNotifier` only writes a log line; the job sets the status to `sent_mock` after a successful send.
 - The renewal date is not stored; it is computed from `start_date` and `period` with `next_renewal` (ADR-003).
 - `(subscriptionId, renewalDate, daysBefore)` is unique; the database prevents duplicate reminders (ADR-002).
 - A user can have only one active subscription with the same service name and period (409).
@@ -112,7 +123,7 @@ sequenceDiagram
             M-->>U: Turkish error message
         else success
             A->>A: creates a JWT (24 hours)
-            A-->>M: 200 { token }
+            A-->>M: 200 { accessToken, tokenType }
             M->>M: stores the token in SecureStore
             M-->>U: subscription list screen
         end
@@ -135,7 +146,7 @@ sequenceDiagram
     alt token invalid
         A-->>M: 401 { code, message }
     else token valid
-        A->>A: validates fields (amount at least 1 TRY, date range, period)
+        A->>A: validates fields (amount 1 to 100,000,000 kuruş, start date range, period)
         alt validation error
             A-->>M: 400 { code, message }
         else valid
@@ -156,11 +167,11 @@ sequenceDiagram
 
 ### 2.3 Daily reminder job (including the duplicate-send constraint)
 
-The job runs inside the API process every day at 09:00 (Europe/Istanbul) (ADR-002). The job has two phases and each can be repeated safely. Even if the job runs twice, or two API copies run, a reminder is saved and sent only once.
+The job runs inside the API process every day at 09:00 (Europe/Istanbul) (ADR-002). The scheduler allows one running instance (`max_instances=1`), merges missed runs into one (`coalesce`) and still runs a 09:00 trigger that was missed by up to one hour. The job has two phases and each can be repeated safely. Even if the job runs twice, or two API copies run, a reminder is saved and sent only once.
 
 ```mermaid
 sequenceDiagram
-    participant Z as Scheduler (APScheduler)
+    participant Z as Scheduler (APScheduler, started by the app lifespan)
     participant J as ReminderJob
     participant R as domain.due_reminders
     participant D as Database
@@ -169,13 +180,13 @@ sequenceDiagram
     Z->>J: triggers at 09:00 (today = Europe/Istanbul date)
     Note over J,D: Phase 1: generation
     J->>D: fetch active subscriptions
-    D-->>J: subscription list
+    D-->>J: subscription rows
     loop each active subscription
         J->>R: due_reminders(start, period, created_on, today)
         R-->>J: reminders that are due (3 days and/or 1 day)
-        J->>D: INSERT reminders (status = created) ON CONFLICT DO NOTHING
-        Note over J,D: an existing (subscription_id, renewal_date, days_before) is skipped silently
     end
+    J->>D: INSERT reminders (status = created) ON CONFLICT DO NOTHING, in batches of 500
+    Note over J,D: an existing (subscription_id, renewal_date, days_before) is skipped silently
     Note over J,D: Phase 2: dispatch
     J->>D: select ids: status = created, remind_on <= today, renewal_date > today, subscription active
     D-->>J: reminder ids
@@ -185,7 +196,7 @@ sequenceDiagram
             D-->>J: no row
             J->>J: skip
         else row locked
-            J->>N: send(reminder)
+            J->>N: send_reminder(notification)
             alt send succeeded
                 J->>D: status = sent_mock, commit
             else send failed
@@ -196,7 +207,7 @@ sequenceDiagram
     end
 ```
 
-Rules (ADR-002): `R` is the first renewal day strictly after today; a record is inserted only if `remind_on ≤ today` and `remind_on ≥` the day the subscription was added. A record is sent only if its status is `created`, `remind_on ≤ today` and `renewal_date > today`. If the server is down at 09:00, the reminders that are due are generated and sent on the next run. On the renewal day `R` moves to the next period, so no reminder is produced for that day. Known limitation: if a subscription is added on a reminder day after 09:00, that day's reminder is not generated. A cancelled subscription gets no new reminders; existing ones stay in the list but are not sent.
+Rules (ADR-002): `R` is the first renewal day strictly after today; a record is inserted only if `remind_on ≤ today` and `remind_on ≥` the day the subscription was added. A record is sent only if its status is `created`, `remind_on ≤ today` and `renewal_date > today`. If the server is down at 09:00, the reminders that are due are generated and sent on the next run. On the renewal day `R` moves to the next period, so no reminder is produced for that day. Late addition (decision D-02, AT-30): if a subscription is added after 09:00 on its 3-day date, the 3-day reminder is made up by the next run; if it is added after 09:00 on its 1-day date, there is no catch-up, because the next run falls on the renewal day (a limitation accepted in ADR-002). A cancelled subscription gets no new reminders; existing ones stay in the list but are not sent.
 
 ## 3. State diagrams
 
@@ -219,7 +230,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     [*] --> created : daily job inserts the record
-    created --> sent_mock : NotificationPort.send (MockNotifier)
+    created --> sent_mock : job marks it after a successful NotificationPort.send_reminder
     sent_mock --> [*]
     note right of created
         (subscription_id, renewal_date, days_before)
@@ -244,6 +255,10 @@ flowchart LR
         PgVolume[("Volume: postgres_data\n-> /var/lib/postgresql/data")]
     end
 
+    subgraph CI["GitHub Actions (CI)"]
+        Checks["openapi-lint, backend-test (postgres:16-alpine service),<br/>mobile-lint (ESLint, TypeScript, Jest)"]
+    end
+
     Mobile -->|"HTTP / JSON (Bearer JWT)\nhttp://10.0.2.2:8000"| API
     API -->|"SQLAlchemy / TCP\npostgresql://db:5432/abonelik"| DB
     BindMount -.-> API
@@ -252,7 +267,9 @@ flowchart LR
 
 Notes:
 - The Android Emulator reaches the host machine's port `8000` via `http://10.0.2.2:8000`.
-- `api` waits for `db` (`pg_isready` healthcheck) and runs `alembic upgrade head` on startup.
+- `api` waits for `db` (`pg_isready` healthcheck) and runs `alembic upgrade head` on startup. The current Compose file starts `uvicorn` with `--reload` and mounts `./backend` into the container (a development setup).
+- The daily job starts with the API unless `SCHEDULER_ENABLED=false`.
+- CI runs the checks on every pull request and on pushes to `main` and `develop`; the backend tests use a PostgreSQL service container (ADR-005).
 - Runtime configuration is read from `backend/.env` (template: `backend/.env.example` with `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRE_MINUTES`, `TZ=Europe/Istanbul`).
 
 ## Related documents
