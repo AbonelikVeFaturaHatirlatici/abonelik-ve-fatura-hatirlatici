@@ -1,6 +1,6 @@
 # Final Integration, E2E, and Load Test Report
 
-**Status:** Test harness prepared; final run evidence is pending CI and the isolated load-test run. Do not mark thresholds as met until the results below are filled from the generated artifacts.
+**Status:** Integration/E2E CI evidence is pending. A first isolated k6 run completed on 10 December 2026; its measurements are recorded below. That run exceeded the `registerUser` p95 target and emitted a high-cardinality warning, so the k6 tags and authentication sampling were improved and a repeat run is required before sign-off.
 
 ## Scope and acceptance criteria
 
@@ -16,7 +16,7 @@
 |---|---|---|---|
 | Backend pytest suite (unit + API/DB integration) | Pending CI run on this branch | Pending: passed/failed/skipped counts | `backend-test-results` artifact (`pytest-results.xml`) |
 | API-client E2E | Pending CI run on this branch | Pending: 14 scenarios in `mobile/scripts/backend-e2e.ts` | `api-e2e-results` artifact (`e2e-results.log`) |
-| k6 load | Pending isolated local run | Pending: per-operation p95 and failed-request rate | `load-test-summary.json` |
+| k6 load, run 1 | 10 Dec 2026; harness before tag/auth-sampling refinement | 20 VUs, 5 min, 43,140 requests, 0% failed; `registerUser` p95 target failed; repeat pending | QA console output; initial `load-test-summary.json` |
 
 ## E2E scenarios
 
@@ -34,7 +34,7 @@ docker compose -f docker-compose.loadtest.yml exec -e LOADTEST_PASSWORD=$env:LOA
 docker compose -f docker-compose.loadtest.yml run --rm -e LOADTEST_PASSWORD=$env:LOADTEST_PASSWORD -e START_DATE=$env:START_DATE k6
 ```
 
-The pinned k6 container writes `loadtest/load-test-summary.json`. Record the tested commit, date, laptop CPU/RAM, Docker/PostgreSQL/k6 versions, operation-level p95 values, and failed-request rate. Afterward remove only this disposable stack and its generated data:
+The first run used 20 VUs for 5 minutes with 1,000 seeded users and 20,000 seeded active subscriptions. It completed 8,620 iterations and 43,140 HTTP requests with a 0% failed-request rate. k6 warned about 100,012 unique time series caused by per-record URL tags; the updated script removes that URL tag and splits the 20 VUs into 18 API-flow VUs plus 2 authentication-flow VUs so registration and login are sampled throughout the run. The 10 December measurements were: `registerUser` p95 **1,193.0 ms** (target ≤ 800 ms, failed); `login` **627.8 ms**; `createSubscription` **268.2 ms**; `listSubscriptions` **245.2 ms**; `getSubscription` **219.2 ms**; `cancelSubscription` **257.0 ms**; `listReminders` **193.2 ms**; failed-request rate **0%**. The other six latency thresholds passed. CPU/RAM details were not captured in the first run. Repeat the load test with the updated script before sign-off; record the tested commit, date, laptop CPU/RAM, Docker/PostgreSQL/k6 versions, new operation-level p95 values, and failed-request rate. The k6 container writes `loadtest/load-test-summary.json`. Afterward remove only this disposable stack and its generated data:
 
 ```powershell
 docker compose -f docker-compose.loadtest.yml down --volumes
@@ -44,13 +44,13 @@ docker compose -f docker-compose.loadtest.yml down --volumes
 
 | Operation / metric | Target | Measured |
 |---|---:|---:|
-| `registerUser` p95 | ≤ 800 ms | Pending |
-| `login` p95 | ≤ 800 ms | Pending |
-| `createSubscription` p95 | ≤ 300 ms | Pending |
-| `listSubscriptions` p95 | ≤ 300 ms | Pending |
-| `getSubscription` p95 | ≤ 300 ms | Pending |
-| `cancelSubscription` p95 | ≤ 300 ms | Pending |
-| `listReminders` p95 | ≤ 300 ms | Pending |
-| Failed request rate | < 0.5% | Pending |
+| `registerUser` p95 | ≤ 800 ms | Run 1: 1,193.0 ms — **Fail**; repeat pending |
+| `login` p95 | ≤ 800 ms | Run 1: 627.8 ms — Pass; repeat pending |
+| `createSubscription` p95 | ≤ 300 ms | Run 1: 268.2 ms — Pass; repeat pending |
+| `listSubscriptions` p95 | ≤ 300 ms | Run 1: 245.2 ms — Pass; repeat pending |
+| `getSubscription` p95 | ≤ 300 ms | Run 1: 219.2 ms — Pass; repeat pending |
+| `cancelSubscription` p95 | ≤ 300 ms | Run 1: 257.0 ms — Pass; repeat pending |
+| `listReminders` p95 | ≤ 300 ms | Run 1: 193.2 ms — Pass; repeat pending |
+| Failed request rate | < 0.5% | Run 1: 0% — Pass; repeat pending |
 
 **Conclusion:** Pending actual CI and load-test evidence. Report whether each target passed, and document any miss without changing the NFR threshold silently.
