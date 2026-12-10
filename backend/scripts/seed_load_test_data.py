@@ -10,8 +10,8 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.engine import make_url
 
-from app.infra.config import settings
 from app.infra.clock import today_local
+from app.infra.config import settings
 from app.infra.db import SessionLocal
 from app.infra.models import Subscription, User
 from app.infra.security import hash_password
