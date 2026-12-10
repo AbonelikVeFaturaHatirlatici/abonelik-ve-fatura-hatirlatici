@@ -30,7 +30,7 @@ The dedicated `docker-compose.loadtest.yml` stack uses a separate `abonelik_load
 $env:LOADTEST_PASSWORD = "local-load-test-only-password"
 $env:START_DATE = (Get-Date -Format "yyyy-MM-dd")
 docker compose -f docker-compose.loadtest.yml up --build -d
-docker compose -f docker-compose.loadtest.yml exec -e LOADTEST_PASSWORD=$env:LOADTEST_PASSWORD api python scripts/seed_load_test_data.py
+docker compose -f docker-compose.loadtest.yml exec -e LOADTEST_PASSWORD=$env:LOADTEST_PASSWORD api python -m scripts.seed_load_test_data
 docker compose -f docker-compose.loadtest.yml run --rm -e LOADTEST_PASSWORD=$env:LOADTEST_PASSWORD -e START_DATE=$env:START_DATE k6
 ```
 
