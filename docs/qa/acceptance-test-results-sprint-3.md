@@ -61,3 +61,18 @@
 ## 4. Product Owner decision
 
 The Product Owner accepts US-01 to US-09 and US-11 for the MVP: all 34 acceptance scenarios pass, 25 by automated tests alone and 9 by automated tests plus checks on an Android device with the real backend. The reminder job was shown with simulated dates because real reminder dates are in the future. US-10 (snooze) is deferred by decision and is not part of the first release. One gap is recorded: the Reminders tab of the second test account was confirmed by the team but not captured in a separate screenshot.
+
+## 5. Final check (task F-13, 11 December 2026)
+
+The 34 scenarios were checked again on the final build, after the last code changes of the final stage (SonarCloud fixes F-07, renewal date emphasis on the card F-08, test dependency clean-up TB-11).
+
+| Item | Value |
+|---|---|
+| Build | `develop` at commit `fc5dc72` (11 December 2026, 16:06) |
+| Backend tests (pytest, PostgreSQL 16) | 306 passed, 0 failed; line coverage 95% |
+| Mobile tests (Jest) | 185 passed in 18 suites, 0 failed; line coverage 70.2% |
+| Device check | The Product Owner reported on 11 December 2026 that the application works as expected on the final build: register, log in, add, list, detail, remove from tracking, reminders, log out. No defect was found. |
+| Changed since the Sprint 3 results | The renewal date on the subscription card is now large and bold with a separate "days left" label (F-08, PR #135). The scenarios AT-10 and AT-11 (list and detail) still pass. |
+| Result | **34 of 34 scenarios still pass.** No new defect; the Product Owner's decision in section 4 stands. |
+
+Limits: the device check of this final build is the report of the Product Owner and has no new screenshots; the screenshots of the first device check (2 December 2026) are in issue #85. The test runs above were done by the Product Owner's session on a clean checkout of the commit named above; the CI run on `develop` is the authoritative record.
