@@ -180,7 +180,7 @@ The measures below are read at the points named in the last column. A value outs
 |---|---|---|---|
 | NFR-U1 | T2 ≤ 60 s without help, ≥ 4 of 5 | Met: 5 of 5 (28.81 s to 42.13 s, mean 32.5 s, no help) | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) |
 | NFR-U2 | Mean SUS ≥ 68, at least 5 participants | Met: mean 91.0, 5 of 5 at 68 or above | [sus-survey-sprint-3.md](../qa/sus-survey-sprint-3.md) |
-| NFR-U3 | Touch targets ≥ 48 dp, contrast ≥ 4.5 : 1 | Touch targets and contrast met (code review); the renewal date emphasis on the card was added afterwards (task F-08, PR #135, 11 December 2026) | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) section 4 |
+| NFR-U3 | Touch targets ≥ 48 dp, contrast ≥ 4.5 : 1 | Touch targets and contrast met (code review); the renewal date emphasis on the card was added afterwards (task F-08, PR #135, 11 December 2026); the 130% system font size check was not done | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) section 4 |
 | NFR-U4 | Understands that removal does not cancel the real subscription, ≥ 4 of 5 | Met: 5 of 5 | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) |
 
 ## 7. Mapping from the eight NFRs of version 1.0
