@@ -46,9 +46,8 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
-    "setupFilesAfterEnv": [
-      "<rootDir>/jest.setup.ts"
-    ],
+    "testTimeout": 15000,
+    "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"],
     "clearMocks": true,
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",

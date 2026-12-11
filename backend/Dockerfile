@@ -12,7 +12,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Root olmayan uygulama kullanıcısı ve kalıcı gizli anahtar dizini (TB-01, NFR-D1)
+# Root olmayan uygulama kullanıcısı ve kalıcı gizli anahtar dizini (TB-01, NFR-D1).
+# Kullanıcının yazabildiği tek yer bu dizindir.
 RUN groupadd --system app \
     && useradd --system --gid app --home-dir /app --no-create-home appuser \
     && mkdir -p /var/lib/abonelik \
@@ -28,8 +29,13 @@ COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
     && chmod 755 /usr/local/bin/docker-entrypoint.sh
 
-# Uygulama kodları
-COPY --chown=appuser:app . .
+# Yalnızca çalışma zamanında gereken dosyalar kopyalanır (Sonar S6470: bağlamın tamamı
+# kopyalanmaz; .env, testler ve yerel artıklar imaja girmez). Dosyalar root'a ait kalır;
+# uygulama kullanıcısı kodu değiştiremez (Sonar S6504).
+COPY alembic.ini ./
+COPY alembic ./alembic
+COPY app ./app
+COPY scripts ./scripts
 
 USER appuser
 
