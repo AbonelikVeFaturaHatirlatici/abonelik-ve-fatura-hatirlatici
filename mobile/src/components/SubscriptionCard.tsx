@@ -28,6 +28,40 @@ export function latestReminder(reminders: ReminderSummary[]): ReminderSummary | 
   );
 }
 
+interface RenewalHighlightProps {
+  renewalDate: IsoDate;
+  today: IsoDate;
+}
+
+/**
+ * F-08: Sonraki yenileme tarihi kartın en belirgin bilgisidir. Tarih büyük ve kalın,
+ * kalan gün ayrı bir etikette gösterilir. Ekran okuyucu bloğu tek cümle olarak okur
+ * (strings.card.nextRenewal).
+ *
+ * Kontrast (#76): text / primarySoft 12,16:1, textSecondary / primarySoft 6,45:1,
+ * primary / surface 6,39:1.
+ */
+function RenewalHighlight({ renewalDate, today }: RenewalHighlightProps) {
+  const date = formatDate(renewalDate);
+  const daysLeft = daysLeftLabel(renewalDate, today);
+
+  return (
+    <View
+      style={styles.renewal}
+      accessible
+      accessibilityLabel={strings.card.nextRenewal(date, daysLeft)}
+    >
+      <View style={styles.renewalDateColumn}>
+        <Text style={styles.renewalCaption}>{strings.detail.nextRenewal}</Text>
+        <Text style={styles.renewalDate}>{date}</Text>
+      </View>
+      <View style={styles.daysLeftPill}>
+        <Text style={styles.daysLeftText}>{daysLeft}</Text>
+      </View>
+    </View>
+  );
+}
+
 export function SubscriptionCard({ subscription, today, onPress, onRemove }: Props) {
   const removed = subscription.status === 'cancelled';
   const last = latestReminder(subscription.reminders);
@@ -55,12 +89,7 @@ export function SubscriptionCard({ subscription, today, onPress, onRemove }: Pro
           <StatusBadge label={strings.card.removedBadge} />
         </View>
       ) : (
-        <Text style={styles.line}>
-          {strings.card.nextRenewal(
-            formatDate(subscription.nextRenewalDate),
-            daysLeftLabel(subscription.nextRenewalDate, today),
-          )}
-        </Text>
+        <RenewalHighlight renewalDate={subscription.nextRenewalDate} today={today} />
       )}
 
       <Text style={[styles.line, removed ? styles.mutedText : null]}>{reminderText}</Text>
@@ -109,6 +138,40 @@ const styles = StyleSheet.create({
   },
   badgeRow: {
     marginBottom: spacing.sm,
+  },
+  renewal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.field,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  renewalDateColumn: {
+    flexShrink: 1,
+    marginRight: spacing.md,
+  },
+  renewalCaption: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  renewalDate: {
+    ...typography.title,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  daysLeftPill: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.pill,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+  },
+  daysLeftText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.primary,
   },
   line: {
     ...typography.caption,
