@@ -58,7 +58,7 @@ jobs:
           cd backend
           pip install -r requirements-dev.txt
           ruff check .
-          pytest --cov=app --cov-fail-under=50 --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=html:htmlcov --cov-report=markdown:coverage.md
+          pytest --cov=app --cov-fail-under=50 --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=html:htmlcov --cov-report=markdown:coverage.md --junitxml=pytest-results.xml
           {
             echo "## Backend Coverage Summary"
             echo ""
@@ -73,6 +73,84 @@ jobs:
             backend/coverage.xml
             backend/coverage.md
             backend/htmlcov/
+
+      - name: Upload backend pytest results
+        if: always() && hashFiles('backend/pytest-results.xml') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-results
+          path: backend/pytest-results.xml
+
+  api-e2e:
+    name: api-e2e
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: abonelik_test
+          POSTGRES_USER: abonelik
+          POSTGRES_PASSWORD: abonelik
+          TZ: Europe/Istanbul
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U abonelik -d abonelik_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      DATABASE_URL: postgresql://abonelik:abonelik@localhost:5432/abonelik_test
+      TZ: Europe/Istanbul
+      JWT_SECRET: ci-only-e2e-secret-do-not-use-outside-automation
+      SCHEDULER_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install backend and mobile dependencies
+        run: |
+          python -m pip install -r backend/requirements.txt
+          cd mobile
+          npm ci
+      - name: Migrate database and run E2E against the API
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8000
+        run: |
+          cd backend
+          alembic upgrade head
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/e2e-api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat "$RUNNER_TEMP/e2e-api.log"
+            exit 1
+          fi
+          cd ../mobile
+          npm run test:e2e 2>&1 | tee e2e-results.log
+      - name: Upload E2E results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-e2e-results
+          path: |
+            mobile/e2e-results.log
+            ${{ runner.temp }}/e2e-api.log
+          if-no-files-found: ignore
 
   mobile-lint:
     name: mobile-lint
