@@ -60,99 +60,114 @@ flowchart TB
  
 | Part | Responsibility | Decision record |
 |---|---|---|
-| Mobile app | Screens (login, subscription list, add), API calls; internals in Level 3 | ADR-004 |
-| API layer | Request validation, authentication (JWT), responses | ADR-001, ADR-004 |
+| Mobile app | Five screens (sign-in and registration, subscription list, detail, add, reminders), typed API client, secure token storage; internals in Level 3 | ADR-004, ADR-006 |
+| API layer | Routers, request validation, authentication (JWT), responses; calls the services layer (Level 3) | ADR-001, ADR-004 |
 | Domain module | Renewal date and reminder rules; independent of web and database | ADR-003 |
-| Daily job | Generates the reminders for 3 days and 1 day before renewal | ADR-002 |
+| Daily job | Generates the reminders for 3 days and 1 day before renewal and marks them `sent_mock` after a successful (mock) send | ADR-002 |
 | NotificationPort | Notification interface; mock record in the first release | ADR-002 |
 | PostgreSQL | Persistent data; unique constraints also protect the rules in the database | ADR-002, ADR-003 |
  
 How it runs: Docker Compose starts two containers: `api` (API + daily job) and `db` (PostgreSQL). The mobile app runs on the device. In the Android emulator the API address is `http://10.0.2.2:8000`.
  
-Change introduced in Sprint 2: The mobile app calls the API through a typed client generated from the `api/openapi.yaml` contract (S2-06). During development, the Prism mock server can be used before the backend is ready.
+Change introduced in Sprint 2: The mobile app calls the API through a typed client generated from the `api/openapi.yaml` contract (S2-06, ADR-006). During development, the Prism mock server can be used before the backend is ready.
+
+Change introduced in Sprint 3: The tests run against a real PostgreSQL 16 database. GitHub Actions has three jobs: `openapi-lint` (Spectral), `backend-test` (ruff and pytest with a `postgres:16-alpine` service container, coverage at least 50%) and `mobile-lint` (ESLint, TypeScript check and Jest, coverage at least 50%) (ADR-005). The `api` container starts the daily job from the application lifespan unless `SCHEDULER_ENABLED=false`.
  
 ## Level 3: Components (Backend API)
  
 The inside of the `api` container. The text on each arrow says what is carried. Dependencies point one way only: `domain/` depends on nothing (ADR-001).
  
-Status note: As of Sprint 2 (#65) the routers, the security layer, the services, the daily reminder job (`app/services/reminder_job.py`, scheduled in `app/infra/scheduler.py`) and `MockNotifier` are implemented, together with `domain/` and `infra/`.
+Status note: As of Sprint 3 all components below are implemented (routers, services, security, the daily reminder job in `app/services/reminder_job.py`, scheduled in `app/infra/scheduler.py`, and `MockNotifier`), together with `domain/` and `infra/`. Routers call the services (`app/services/`); services use the domain functions and the data layer. Routers contain no queries; they only pass the database session to the services.
  
 ```mermaid
 flowchart TB
     mobile["<b>Mobile app</b>"]
     db[("<b>PostgreSQL</b>")]
- 
+
     subgraph api["Backend API (FastAPI, single process)"]
-        subgraph apiLayer["API layer (routers)"]
+        subgraph apiLayer["API layer (app/api)"]
             routerAuth["<b>auth router</b><br/>POST /auth/register<br/>POST /auth/login"]
             routerSub["<b>subscriptions router</b><br/>POST, GET /subscriptions<br/>GET /subscriptions/{id}<br/>POST /subscriptions/{id}/cancel"]
             routerRem["<b>reminders router</b><br/>GET /reminders"]
             security["<b>Security</b><br/>JWT creation and verification (24 hours)<br/>argon2 password hash"]
             errors["<b>Error handler</b><br/>app/infra/errors.py<br/>one format: { code, message }"]
         end
- 
+
+        subgraph serviceLayer["Services (app/services)"]
+            authSvc["<b>auth service</b><br/>register, login"]
+            subSvc["<b>subscriptions service</b><br/>create, list, get, cancel"]
+            remSvc["<b>reminders service</b><br/>list, newest remindOn first"]
+            dailyJob["<b>Daily reminder job</b><br/>reminder_job.py<br/>phase 1: generate, phase 2: dispatch"]
+        end
+
         subgraph domainLayer["Domain module (app/domain), pure functions"]
+            rules["<b>rules</b><br/>input rules: e-mail, service name,<br/>amount 1 to 100,000,000 kuruş,<br/>start date range"]
             renewal["<b>renewal</b><br/>next_renewal(start, period, after)"]
             reminders["<b>reminders</b><br/>due_reminders(start, period,<br/>created_on, today)"]
+            port["<b>NotificationPort</b><br/>(interface)"]
         end
- 
+
         subgraph dataLayer["Data layer (app/infra)"]
             repo["<b>Models and data access</b><br/>users, subscriptions, reminders<br/>SQLAlchemy + Alembic"]
-        end
- 
-        subgraph jobLayer["Scheduler"]
-            dailyJob["<b>Daily reminder job</b><br/>APScheduler, 09:00 Europe/Istanbul"]
-        end
- 
-        subgraph notifyLayer["Notification"]
-            port["<b>NotificationPort</b><br/>(interface)"]
-            mock["<b>MockNotifier</b><br/>sets the record to sent_mock"]
+            scheduler["<b>Scheduler</b><br/>scheduler.py: APScheduler cron,<br/>09:00 Europe/Istanbul<br/>started by the app lifespan (main.py)<br/>if SCHEDULER_ENABLED"]
+            mock["<b>MockNotifier</b><br/>notifier.py: writes a log line,<br/>sends nothing"]
         end
     end
- 
+
     mobile -->|"HTTPS, JSON, Bearer JWT"| routerAuth
     mobile -->|"HTTPS, JSON, Bearer JWT"| routerSub
     mobile -->|"HTTPS, JSON, Bearer JWT"| routerRem
- 
-    routerAuth -->|"password hash, token"| security
+
     routerSub -->|"token verification"| security
     routerRem -->|"token verification"| security
-    routerSub -->|"renewal date calculation"| renewal
-    routerRem -->|"list query"| repo
-    routerSub -->|"subscription create, list, cancel"| repo
-    routerAuth -->|"user create, look up by e-mail"| repo
     routerAuth -.->|"400, 401, 409"| errors
     routerSub -.->|"400, 404, 409"| errors
- 
+
+    routerAuth --> authSvc
+    routerSub --> subSvc
+    routerRem --> remSvc
+
+    authSvc -->|"password hash, token"| security
+    authSvc -->|"normalize e-mail"| rules
+    subSvc -->|"validate input"| rules
+    subSvc -->|"renewal date"| renewal
+    authSvc -->|"user create, look up by e-mail"| repo
+    subSvc -->|"create, list, cancel"| repo
+    remSvc -->|"list query"| repo
+
+    scheduler -->|"09:00 every day"| dailyJob
     dailyJob -->|"active subscriptions"| repo
     dailyJob -->|"today, start date, period"| reminders
     reminders --> renewal
-    dailyJob -->|"inserts new reminder<br/>(unique constraint rejects duplicates)"| repo
-    dailyJob -->|"send(reminder)"| port
+    dailyJob -->|"inserts new reminders<br/>(unique constraint rejects duplicates)"| repo
+    dailyJob -->|"send_reminder(notification)"| port
     port --- mock
-    mock -->|"sets status to sent_mock"| repo
- 
+    dailyJob -->|"after a successful send:<br/>status = sent_mock"| repo
+
     repo -->|"SQL"| db
 ```
  
 | Component | Responsibility | Decision record |
 |---|---|---|
-| auth router | Register and login; lower-cases the e-mail, returns a token | ADR-004 |
+| auth router | Register and login endpoints; hands the work to the auth service | ADR-004 |
+| Services | `app/services/`: use cases that combine the domain functions, the security layer and the data layer. Routers call services | ADR-001 |
 | subscriptions router | Create, list, get one, cancel a subscription; ownership check | ADR-001 |
-| reminders router | The user's reminder list | ADR-002 |
-| Security | JWT (24 hours), argon2; secret key comes from the `JWT_SECRET` environment variable | ADR-004 |
+| reminders router | The user's reminder list, newest `remindOn` first (AT-28) | ADR-002 |
+| Security | JWT (24 hours), argon2; secret key comes from the `JWT_SECRET` environment variable. | ADR-004 |
 | Error handler | `app/infra/errors.py`; returns every error as `{ code, message }` (codes in English, messages in Turkish) | ADR-004 |
+| rules | `app/domain/rules.py`: input rules as pure functions (e-mail lower-casing and length, trimmed service name, amount 1 to 100,000,000 kuruş, date-only start date from 2000-01-01 to today + 366 days); violations become `400 VALIDATION_ERROR` | ADR-003 |
 | renewal | Renewal date: calculated from the start date, last day of the month in short months | ADR-003 |
 | reminders (domain) | Reminders due today for 3 days and 1 day before; does not generate one that falls in the past, catches up on missed ones | ADR-002 |
 | Models and data access | `app/infra/models.py`, `db.py`; database access; partial unique indexes and CHECK constraints are in the schema | ADR-001, ADR-003 |
-| Daily reminder job | Every day at 09:00; phase 1 generates the records (`ON CONFLICT DO NOTHING`), phase 2 hands the due ones to `NotificationPort`, one transaction each; a failed send is retried on the next run | ADR-002 |
-| NotificationPort / MockNotifier | Mock record instead of real push; if real push is added, only the adapter changes | ADR-002 |
+| Scheduler | `app/infra/scheduler.py`: APScheduler cron trigger at 09:00 Europe/Istanbul, `max_instances=1`, `coalesce=True`, one hour of misfire grace; started and stopped by the application lifespan (`app/main.py`) when `SCHEDULER_ENABLED` is true | ADR-002 |
+| Daily reminder job | Phase 1 generates the records (`ON CONFLICT DO NOTHING`, in batches), phase 2 hands the due ones to `NotificationPort`, one transaction each (`FOR UPDATE SKIP LOCKED`), and sets `sent_mock` after a successful send; a failed send is retried on the next run | ADR-002 |
+| NotificationPort / MockNotifier | `NotificationPort.send_reminder` is the interface; `MockNotifier` only writes a log line (no e-mail address) instead of a real push. If real push is added, only the adapter changes | ADR-002 |
  
 ## Level 3: Components (Mobile app)
 
 The inside of the Android app (React Native + Expo, TypeScript, `mobile/`). The app has five screens (D-23): S1 sign-in and registration, S2 subscription list, S3 subscription detail, S4 add subscription, S5 reminders. S2 and S5 are tabs of one main view with a bottom bar; S1, S3 and S4 are full screens. The screens follow the Figma prototype (S2-04) and `docs/product/08-user-flows-and-prototype-spec.md`.
 
-Status note: The screens, navigation and state are built (S2-05). The data layer calls the API through the HTTP client generated from `api/openapi.yaml` (`api/httpApi.ts`, S2-06, #68); the token is kept in Expo SecureStore (`auth/tokenStorage.ts`). `mockApi` is still available and is selected with `EXPO_PUBLIC_USE_MOCK_API`.
+Status note: The screens, navigation and state are built (S2-05). The data layer calls the API through the HTTP client generated from `api/openapi.yaml` (`api/httpApi.ts`, S2-06, #68); the token is kept in Expo SecureStore (`auth/tokenStorage.ts`). A `401` from a protected call is reported through a small event channel (`auth/sessionEvents.ts`) and `AuthContext` ends the session (US-11, #87). `mockApi` is still available and is selected with `EXPO_PUBLIC_USE_MOCK_API`. Decisions: ADR-006. Jest tests cover the helpers, the API client, the contexts and the sign-in screen; the other screens are checked by hand (acceptance results, Sprint 3).
 
 ```mermaid
 flowchart TB
@@ -176,15 +191,17 @@ flowchart TB
         subgraph state["State"]
             authCtx["<b>AuthContext</b><br/>token, sign in, register,<br/>sign out, session expired"]
             dataCtx["<b>DataContext</b><br/>subscriptions and reminders,<br/>loading and error states"]
+            snackCtx["<b>SnackbarContext</b><br/>short feedback messages"]
         end
 
         subgraph dataLayer["Data layer (mobile/src/data)"]
             client["<b>API client</b><br/>api.ts<br/>HTTP client generated from<br/>openapi.yaml (default),<br/>mockApi (EXPO_PUBLIC_USE_MOCK_API)"]
-            errorMap["<b>Error mapping</b><br/>apiError.ts<br/>{ code, message } to Turkish text"]
+            errorMap["<b>Error layer</b><br/>apiError.ts<br/>{ code, message } to ApiRequestError,<br/>no connection to ApiNetworkError"]
         end
 
         helpers["<b>Helpers</b><br/>validation, formatting (kuruş to TL),<br/>text catalogue, renewal date"]
         storage["<b>Token storage</b><br/>Expo SecureStore (JWT)<br/>tokenStorage.ts"]
+        events["<b>Session events</b><br/>sessionEvents.ts<br/>401 notification"]
     end
 
     user -->|"taps, fills in forms"| screens
@@ -207,8 +224,10 @@ flowchart TB
     authCtx -.->|"read, write token"| storage
     client -->|"HTTPS, JSON, Bearer JWT"| api
     client -->|"error body"| errorMap
-    errorMap -->|"text to show the user"| screens
-    client -.->|"401: end the session"| authCtx
+    errorMap -->|"error with a Turkish message"| screens
+    client -.->|"401 on a protected call"| events
+    events -.->|"end the session"| authCtx
+    screens -.->|"messages"| snackCtx
 ```
 
 | Component | Responsibility |
@@ -218,8 +237,10 @@ flowchart TB
 | Screens | Show the empty, filled and error states; do not call the API directly, they use the contexts |
 | AuthContext | Holds the session token; registration signs the user in automatically (D-23); a `401` ends the session with "Oturumunuz sona erdi." (D-24) |
 | DataContext | Holds the subscription and reminder lists and their loading and error states |
+| SnackbarContext | Short feedback messages shown by the screens |
+| Session events | `auth/sessionEvents.ts`: the API client reports a `401` from a protected call; `AuthContext` listens and ends the session. |
 | API client | The single place for network calls; the types come from the contract and are never edited by hand |
-| Error mapping | Turns errors such as 400, 401 and 409 into Turkish messages (D-19) |
+| Error layer | `apiError.ts`: the only place that parses the `{ code, message }` body. A server error becomes `ApiRequestError` and the server's Turkish `message` is shown as it is (D-19); a missing connection or a timeout becomes `ApiNetworkError` with the app's own Turkish text |
 | Helpers | Form validation, amount entry in lira converted to integer kuruş without rounding (D-26), amount display as `229,99 ₺`, renewal date for display |
 | Token storage | The JWT is kept in secure storage on the device (NFR-S5); `tokenStorage.ts` uses Expo SecureStore with an in-memory cache and loads the token at startup |
 

@@ -164,7 +164,7 @@ jobs:
           {
             echo "## Mobile Test Coverage"
             echo ""
-            echo "Jest unit testleri ve coverage raporu tamamlandı (detaylar `mobile-coverage` artifact içinde)."
+            echo "Jest unit testleri ve coverage raporu tamamlandı (detaylar \`mobile-coverage\` artifact içinde)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload mobile coverage report
         if: always() && hashFiles('mobile/coverage/**') != ''

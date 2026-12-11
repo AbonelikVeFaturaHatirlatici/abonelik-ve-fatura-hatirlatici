@@ -28,14 +28,22 @@ services:
       db:
         condition: service_healthy
     env_file:
-      - ./backend/.env
+      - path: ./backend/.env
+        required: false
     environment:
       DATABASE_URL: postgresql://abonelik:abonelik@db:5432/abonelik
+      JWT_SECRET_FILE: /var/lib/abonelik/jwt_secret
     ports:
       - "8000:8000"
     volumes:
-      - ./backend:/app
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+      - api_secrets:/var/lib/abonelik
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
 volumes:
   postgres_data:
+  api_secrets:

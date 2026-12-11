@@ -94,3 +94,17 @@ npm run test:coverage   # kapsam raporu; statements/branches/functions/lines < %
 - Ortak örnek kayıtlar ve sahte istemci `test/` altındadır (kapsam hesabına girmez).
 - `jest.setup.ts`: `expo-secure-store` (bellek içi), `@expo/vector-icons` ve `react-native-safe-area-context` sahteleri.
 - Kapsam raporu `coverage/` klasörüne yazılır; bu klasör git ve ESLint tarafından yok sayılır.
+
+## Android APK Derleme (Demo)
+
+Expo Go yerine doğrudan kurulabilir `.apk` üretmek için (JDK 17+ ve Android SDK gerekir):
+
+```bash
+cd mobile
+npm ci
+npx expo prebuild --platform android
+cd android
+./gradlew assembleRelease        # Windows PowerShell: .\gradlew.bat assembleRelease
+```
+
+Üretilen APK dosyası `android/app/build/outputs/apk/release/app-release.apk` yolunda oluşur (`com.team11.abonelikhatirlatici`). Fiziksel cihaz demosu için derleme öncesinde `EXPO_PUBLIC_API_BASE_URL` değerini bilgisayarın yerel ağ IP'sine ayarlayın. Derleme özeti, SHA-256 doğrulama kodu ve temiz makine kurulum notu için bkz. [`docs/devops/clean-install-and-apk.md`](../docs/devops/clean-install-and-apk.md).
