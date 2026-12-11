@@ -6,7 +6,8 @@ services:
     environment:
       POSTGRES_DB: abonelik
       POSTGRES_USER: abonelik
-      POSTGRES_PASSWORD: abonelik
+      # Parola repoda tutulmaz: kök dizindeki .env dosyasından okunur (.env.example).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanımlı değil. Kök dizinde .env.example dosyasını .env olarak kopyalayıp doldurun.}
       TZ: Europe/Istanbul
     ports:
       - "5432:5432"
@@ -31,7 +32,7 @@ services:
       - path: ./backend/.env
         required: false
     environment:
-      DATABASE_URL: postgresql://abonelik:abonelik@db:5432/abonelik
+      DATABASE_URL: postgresql://abonelik:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanımlı değil.}@db:5432/abonelik
       JWT_SECRET_FILE: /var/lib/abonelik/jwt_secret
     ports:
       - "8000:8000"

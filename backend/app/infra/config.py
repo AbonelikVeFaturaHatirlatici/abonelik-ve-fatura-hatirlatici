@@ -1,7 +1,10 @@
 import os
 from dataclasses import dataclass
 
-INSECURE_JWT_SECRETS = frozenset(
+# Reddedilen yer tutucu değerler (.env.example ve yaygın örnekler). Bunlar gerçek bir
+# kimlik bilgisi değil, kabul edilmeyen değerlerin listesidir; ad bilinçli olarak
+# "secret/password" içermez (Sonar S2068/S6418 yanlış pozitifi).
+PLACEHOLDER_JWT_VALUES = frozenset(
     {
         "degistir-beni-uzun-rastgele-bir-deger",
         "change-me",
@@ -9,6 +12,8 @@ INSECURE_JWT_SECRETS = frozenset(
         "secret",
     }
 )
+# Geriye dönük uyumluluk: mevcut kod ve testler bu adı kullanıyor olabilir.
+INSECURE_JWT_SECRETS = PLACEHOLDER_JWT_VALUES
 MIN_JWT_SECRET_LENGTH = 32
 
 
@@ -29,7 +34,7 @@ def _load_jwt_secret() -> str:
             with open(secret_file, encoding="utf-8") as fh:
                 raw = fh.read()
     secret = (raw or "").strip()
-    if not secret or secret.lower() in INSECURE_JWT_SECRETS:
+    if not secret or secret.lower() in PLACEHOLDER_JWT_VALUES:
         raise RuntimeError(
             "JWT_SECRET ortam değişkeni tanımlanmalı ve varsayılan/yer tutucu değer "
             "kullanılmamalıdır. Örnek üretim komutu: openssl rand -hex 32"

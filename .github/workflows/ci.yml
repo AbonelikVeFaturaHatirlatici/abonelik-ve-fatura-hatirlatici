@@ -15,18 +15,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Spectral lint
+        env:
+          # Paket kurulum betikleri çalıştırılmaz (Sonar: npm --ignore-scripts).
+          npm_config_ignore_scripts: "true"
         run: npx --yes @stoplight/spectral-cli@6 lint api/*.y*ml
 
   backend-test:
     name: backend-test
     runs-on: ubuntu-latest
+    env:
+      # Repoda parola yok: her çalıştırma için tek kullanımlık test veritabanı parolası.
+      # (services bloğu job env'ini okuyamadığı için aynı ifade aşağıda tekrarlanır.)
+      CI_DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
     services:
       postgres:
         image: postgres:16-alpine
         env:
           POSTGRES_DB: abonelik_test
           POSTGRES_USER: abonelik
-          POSTGRES_PASSWORD: abonelik
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
           TZ: Europe/Istanbul
         ports:
           - 5432:5432
@@ -42,11 +49,12 @@ jobs:
           python-version: "3.12"
       - name: Lint ve test
         env:
-          DATABASE_URL: postgresql://abonelik:abonelik@localhost:5432/abonelik_test
-          TEST_DATABASE_URL: postgresql://abonelik:abonelik@localhost:5432/abonelik_test
           REQUIRE_TEST_DB: "1"
           TZ: Europe/Istanbul
         run: |
+          # Bağlantı adresleri çalışma anında, parola ortam değişkeninden kurulur.
+          export DATABASE_URL="postgresql://abonelik:${CI_DB_PASSWORD}@localhost:5432/abonelik_test"
+          export TEST_DATABASE_URL="${DATABASE_URL}"
           cd backend
           pip install -r requirements-dev.txt
           ruff check .
@@ -79,7 +87,7 @@ jobs:
       - name: Lint, tip kontrolü ve test
         run: |
           cd mobile
-          npm ci
+          npm ci --ignore-scripts
           npm run lint
           npm run typecheck
           npm test -- --coverage --watchAll=false
@@ -113,7 +121,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: mobile/package-lock.json
       - name: Install mobile dependencies (tsconfig çözümlemesi için)
-        run: npm ci --prefix mobile
+        run: npm ci --prefix mobile --ignore-scripts
       - name: Download backend coverage
         uses: actions/download-artifact@v8
         with:
