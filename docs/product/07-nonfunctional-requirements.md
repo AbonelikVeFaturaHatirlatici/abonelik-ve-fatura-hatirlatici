@@ -3,7 +3,7 @@
 **Project:** Subscription Reminder Mobile Application
 **Course:** BM 321 / SENG 321 · Software Engineering Project · Sprint 2 · Team 11
 **Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner and Requirements Engineer
-**Version / date:** 1.0 · 17 November 2026
+**Version / date:** 1.1 · 11 December 2026 (Sprint 3 results added in section 6.3; version 1.0 of 17 November 2026)
 **Applies decisions:** D-26 and D-27 in [decision-log.md](decision-log.md); replaces the eight short NFRs of the Requirements Specification version 1.0 (mapping in section 7)
 **Status:** Targets proposed by the Product Owner; to be acknowledged by the Architect, QA and DevOps in the pull request review (decision D-27)
 
@@ -173,6 +173,15 @@ The measures below are read at the points named in the last column. A value outs
 | P3 | | | | | | | | |
 | P4 | | | | | | | | |
 | P5 | | | | | | | | |
+
+### 6.3 Results of the Sprint 3 usability checks
+
+| Requirement | Target | Result | Evidence |
+|---|---|---|---|
+| NFR-U1 | T2 ≤ 60 s without help, ≥ 4 of 5 | Met: 5 of 5 (28.81 s to 42.13 s, mean 32.5 s, no help) | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) |
+| NFR-U2 | Mean SUS ≥ 68, at least 5 participants | Met: mean 91.0, 5 of 5 at 68 or above | [sus-survey-sprint-3.md](../qa/sus-survey-sprint-3.md) |
+| NFR-U3 | Touch targets ≥ 48 dp, contrast ≥ 4.5 : 1 | Touch targets and contrast met (code review); renewal date emphasis on the card is a low-severity improvement (task F-08) | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) section 4 |
+| NFR-U4 | Understands that removal does not cancel the real subscription, ≥ 4 of 5 | Met: 5 of 5 | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) |
 
 ## 7. Mapping from the eight NFRs of version 1.0
 
