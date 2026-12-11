@@ -90,7 +90,7 @@ jobs:
         env:
           POSTGRES_DB: abonelik_test
           POSTGRES_USER: abonelik
-          POSTGRES_PASSWORD: abonelik
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
           TZ: Europe/Istanbul
         ports:
           - 5432:5432
@@ -100,7 +100,7 @@ jobs:
           --health-timeout=5s
           --health-retries=5
     env:
-      DATABASE_URL: postgresql://abonelik:abonelik@localhost:5432/abonelik_test
+      DATABASE_URL: postgresql://abonelik:ci-${{ github.run_id }}-${{ github.run_attempt }}@localhost:5432/abonelik_test
       TZ: Europe/Istanbul
       JWT_SECRET: ci-only-e2e-secret-do-not-use-outside-automation
       SCHEDULER_ENABLED: "false"
@@ -118,7 +118,7 @@ jobs:
         run: |
           python -m pip install -r backend/requirements.txt
           cd mobile
-          npm ci
+          npm ci --ignore-scripts
       - name: Migrate database and run E2E against the API
         env:
           E2E_BASE_URL: http://127.0.0.1:8000
