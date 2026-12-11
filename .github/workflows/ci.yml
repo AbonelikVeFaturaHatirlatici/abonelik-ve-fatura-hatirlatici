@@ -13,14 +13,9 @@ jobs:
     name: openapi-lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Spectral lint (api/ varsa)
-        run: |
-          if ls api/*.y*ml >/dev/null 2>&1; then
-            npx --yes @stoplight/spectral-cli@6 lint api/*.y*ml
-          else
-            echo "api/ henüz yok, adım atlandı."
-          fi
+      - uses: actions/checkout@v7
+      - name: Spectral lint
+        run: npx --yes @stoplight/spectral-cli@6 lint api/*.y*ml
 
   backend-test:
     name: backend-test
@@ -41,33 +36,29 @@ jobs:
           --health-timeout=5s
           --health-retries=5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Lint ve test (backend/ varsa)
+      - name: Lint ve test
         env:
           DATABASE_URL: postgresql://abonelik:abonelik@localhost:5432/abonelik_test
           TEST_DATABASE_URL: postgresql://abonelik:abonelik@localhost:5432/abonelik_test
           REQUIRE_TEST_DB: "1"
           TZ: Europe/Istanbul
         run: |
-          if [ -f backend/requirements.txt ]; then
-            cd backend
-            pip install -r requirements.txt pytest pytest-cov ruff
-            ruff check .
-            pytest --cov=app --cov-fail-under=50 --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=html:htmlcov --cov-report=markdown:coverage.md
-            {
-              echo "## Backend Coverage Summary"
-              echo ""
-              cat coverage.md
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "backend/ henüz yok, adım atlandı."
-          fi
+          cd backend
+          pip install -r requirements-dev.txt
+          ruff check .
+          pytest --cov=app --cov-fail-under=50 --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=html:htmlcov --cov-report=markdown:coverage.md
+          {
+            echo "## Backend Coverage Summary"
+            echo ""
+            cat coverage.md
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload backend coverage report
         if: always() && hashFiles('backend/coverage.xml') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-coverage
           path: |
@@ -79,37 +70,27 @@ jobs:
     name: mobile-lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: mobile/package-lock.json
-      - name: Lint, tip kontrolü ve test (mobile/ varsa)
+      - name: Lint, tip kontrolü ve test
         run: |
-          if [ -f mobile/package.json ]; then
-            cd mobile
-            npm ci
-            npm run lint
-            npm run typecheck
-            if node -e "const pkg = require('./package.json'); process.exit(pkg.scripts && pkg.scripts.test ? 0 : 1)"; then
-              npm test -- --coverage --watchAll=false
-              if [ -f coverage/lcov-report/index.html ]; then
-                {
-                  echo "## Mobile Test Coverage"
-                  echo ""
-                  echo "Jest unit testleri ve coverage raporu tamamlandı (detaylar \`mobile-coverage\` artifact içinde)."
-                } >> "$GITHUB_STEP_SUMMARY"
-              fi
-            else
-              echo "mobile test script henüz yok (T-16 bekleniyor), adım atlandı."
-            fi
-          else
-            echo "mobile/ henüz yok, adım atlandı."
-          fi
+          cd mobile
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test -- --coverage --watchAll=false
+          {
+            echo "## Mobile Test Coverage"
+            echo ""
+            echo "Jest unit testleri ve coverage raporu tamamlandı (detaylar \`mobile-coverage\` artifact içinde)."
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload mobile coverage report
         if: always() && hashFiles('mobile/coverage/**') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mobile-coverage
           path: mobile/coverage/
@@ -123,7 +104,7 @@ jobs:
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v4
@@ -134,12 +115,12 @@ jobs:
       - name: Install mobile dependencies (tsconfig çözümlemesi için)
         run: npm ci --prefix mobile
       - name: Download backend coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: backend-coverage
           path: backend
       - name: Download mobile coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: mobile-coverage
           path: mobile/coverage

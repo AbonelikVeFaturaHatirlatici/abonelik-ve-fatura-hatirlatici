@@ -7,6 +7,7 @@ Subscription Reminder is an Android mobile application (React Native + Expo, Typ
 - **Sprint 2 Submission:** [`docs/SPRINT-2-SUBMISSION.md`](docs/SPRINT-2-SUBMISSION.md)
 - **Architecture & ADRs:** [`docs/architecture/`](docs/architecture/) · [`docs/adr/`](docs/adr/)
 - **Mobile Application Documentation:** [`mobile/README.md`](mobile/README.md)
+- **Clean-Machine Verification & Demo APK Notes (F-03 / NFR-D1):** [`docs/devops/clean-install-and-apk.md`](docs/devops/clean-install-and-apk.md)
 
 ---
 
@@ -122,7 +123,24 @@ npm run android
 ```
 *(Alternatively, run `npx expo start` and press `a` to open on the Android emulator, or scan the QR code with Expo Go).*
 
-#### 4. End-to-End MVP Verification Flow (US-01 to US-09, US-11)
+#### 4. Build a Standalone Android APK (Demo, Optional)
+If you want to build an installable Android APK instead of running via Expo Go (requires JDK 17+ and Android SDK):
+
+```bash
+cd mobile
+npm ci
+npx expo prebuild --platform android
+cd android
+./gradlew assembleRelease        # Windows PowerShell: .\gradlew.bat assembleRelease
+```
+
+The release APK is generated at `mobile/android/app/build/outputs/apk/release/app-release.apk` (`com.team11.abonelikhatirlatici`). To install it on a running Android Emulator:
+```bash
+adb install -r mobile/android/app/build/outputs/apk/release/app-release.apk
+```
+See [`docs/devops/clean-install-and-apk.md`](docs/devops/clean-install-and-apk.md) for the clean-machine verification record (NFR-D1) and demo APK build details (checksum, version, and physical device configuration).
+
+#### 5. End-to-End MVP Verification Flow (US-01 to US-09, US-11)
 With the Docker backend (`http://localhost:8000`) and the Android app running:
 1. **Register & Log In (US-01, US-02):** Create a new account with an e-mail and password (at least 8 characters) and sign in to receive a JWT stored in `expo-secure-store`.
 2. **Add a Subscription (US-03, US-06, US-07):** Add a monthly or yearly subscription in TRY (e.g., `Netflix`, `229,99 TL`, monthly). The system calculates the next renewal date from `startDate`. Duplicate active subscriptions (same service name case-insensitively and same period) return `409 Conflict`.
@@ -164,6 +182,7 @@ Requires PostgreSQL running locally (e.g., via `docker compose up -d db`). The t
 
 ```bash
 cd backend
+pip install -r requirements-dev.txt
 ruff check .
 REQUIRE_TEST_DB=1 pytest --cov=app --cov-fail-under=50 --cov-report=term-missing
 ```
