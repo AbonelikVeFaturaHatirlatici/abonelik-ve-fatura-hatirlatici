@@ -3,7 +3,7 @@
 **Project:** Subscription Reminder Mobile Application
 **Course:** BM 321 / SENG 321 · Software Engineering Project · Sprint 2 · Team 11
 **Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner and Requirements Engineer
-**Version / date:** 2.0 · 17 November 2026 (supersedes version 1.0 of 31 October 2026)
+**Version / date:** 2.1 · 11 December 2026 (evidence updated after the Sprint 3 tests; supersedes version 2.0 of 17 November 2026 and version 1.0 of 31 October 2026)
 **Applies decisions:** D-01 to D-27 in [decision-log.md](decision-log.md)
 **Status:** Product Owner approved; peer review through pull request
 
@@ -292,7 +292,7 @@ The screens, components, states and Turkish texts are specified in [08-user-flow
 | UIR-07 | Dates shall be shown as `DD.MM.YYYY`; the next renewal date shall be shown with the number of days left. | Should | Demo |
 | UIR-08 | The add form shall show the currency as the fixed label "TRY" and shall not send it in the request. | Must | Inspection |
 | UIR-09 | The removal action shall be reachable from S2 and S3 and shall be disabled for a subscription that is already removed. | Should | Demo |
-| UIR-10 | The add-subscription flow shall be completable in under 60 seconds by a new user (NFR-U1). | Should | Usability test |
+| UIR-10 | The add-subscription flow shall be completable in under 60 seconds by a new user (NFR-U1). | Should | Usability test. Passed: 5 of 5 participants within 60 s without help, 6 Dec 2026 ([record](../qa/usability-test-sprint-3.md)) |
 
 ### 3.4 External interface requirements
 
