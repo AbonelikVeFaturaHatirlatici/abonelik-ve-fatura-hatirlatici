@@ -1,6 +1,6 @@
 # Final Integration, E2E, and Load Test Report
 
-**Status:** The isolated k6 load-test acceptance criteria passed on the repeat run on 10 December 2026. Backend integration and API-client E2E CI evidence is still pending. The first run exceeded the `registerUser` p95 target and emitted a high-cardinality warning; the refined harness passed all load thresholds without that warning.
+**Status:** The isolated k6 load-test acceptance criteria passed on the repeat run on 10 December 2026. The CI run for PR #127 at commit `a7d7395` passed all five jobs, including `backend-test` and `api-e2e`; backend coverage was 94% and all 14 API-client E2E scenarios passed. The CI workflow has since been aligned with the latest `develop` version, so that workflow update still needs a fresh CI run before merge. The first load run exceeded the `registerUser` p95 target and emitted a high-cardinality warning; the refined harness passed all load thresholds without that warning.
 
 ## Scope and acceptance criteria
 
@@ -14,8 +14,8 @@
 
 | Run | Date / tested commit | Result | Evidence |
 |---|---|---|---|
-| Backend pytest suite (unit + API/DB integration) | Pending CI run on this branch | Pending: passed/failed/skipped counts | `backend-test-results` artifact (`pytest-results.xml`) |
-| API-client E2E | Pending CI run on this branch | Pending: 14 scenarios in `mobile/scripts/backend-e2e.ts` | `api-e2e-results` artifact (`e2e-results.log`) |
+| Backend pytest suite (unit + API/DB integration) | 10 Dec 2026; PR #127 commit `a7d7395` | Passed; 94% statement coverage | [CI run #48568538589](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/actions/runs/48568538589); `backend-test-results` and `backend-coverage` artifacts |
+| API-client E2E | 10 Dec 2026; PR #127 commit `a7d7395` | Passed; all 14 scenarios | [CI run #48568538589](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/actions/runs/48568538589); `api-e2e-results` artifact |
 | k6 load, run 1 | 10 Dec 2026; harness before tag/auth-sampling refinement | 20 VUs, 5 min, 43,140 requests, 0% failed; `registerUser` p95 target failed; repeat pending | QA console output; initial `load-test-summary.json` |
 | k6 load, run 2 | 10 Dec 2026; harness commit `48a00b4` | 20 VUs (18 API + 2 auth), 5 min, 35,145 requests, 8,007 iterations, 0% failed; all seven operation p95 targets passed; no high-cardinality warning | `loadtest/load-test-summary.json`; QA console output |
 
@@ -37,7 +37,7 @@ docker compose -f docker-compose.loadtest.yml run --rm -e LOADTEST_PASSWORD=$env
 
 The first run used 20 VUs for 5 minutes with 1,000 seeded users and 20,000 seeded active subscriptions. It completed 8,620 iterations and 43,140 HTTP requests with a 0% failed-request rate. k6 warned about 100,012 unique time series caused by per-record URL tags. The refined harness in commit `48a00b4` removes the per-record URL tag and splits the 20 VUs into 18 API-flow VUs plus 2 authentication-flow VUs so registration and login are sampled throughout the run.
 
-The repeat run completed on 10 December 2026 with 8,007 iterations and 35,145 HTTP requests; all 35,145 checks passed, the failed-request rate was 0%, and k6 emitted no high-cardinality warning. The measured p95 values were: `registerUser` **286.5 ms** (target ≤ 800 ms); `login` **243.6 ms** (≤ 800 ms); `createSubscription` **289.6 ms** (≤ 300 ms); `listSubscriptions` **262.6 ms** (≤ 300 ms); `getSubscription` **238.6 ms** (≤ 300 ms); `cancelSubscription` **277.3 ms** (≤ 300 ms); and `listReminders` **208.7 ms** (≤ 300 ms). All seven latency targets and the failed-request-rate target passed. The run used k6 0.55.0, Docker 29.10.1 / Compose 5.8.1, and the PostgreSQL 16 Alpine image. Laptop CPU/RAM were not captured, so conformance to the specified 4-core / 8-GB hardware profile cannot be confirmed. The k6 container writes `loadtest/load-test-summary.json`. Afterward remove only this disposable stack and its generated data:
+The repeat run completed on 10 December 2026 with 8,007 iterations and 35,145 HTTP requests; all 35,145 checks passed, the failed-request rate was 0%, and k6 emitted no high-cardinality warning. The measured p95 values were: `registerUser` **286.5 ms** (target ≤ 800 ms); `login` **243.6 ms** (≤ 800 ms); `createSubscription` **289.6 ms** (≤ 300 ms); `listSubscriptions` **262.6 ms** (≤ 300 ms); `getSubscription` **238.6 ms** (≤ 300 ms); `cancelSubscription` **277.3 ms** (≤ 300 ms); and `listReminders` **208.7 ms** (≤ 300 ms). All seven latency targets and the failed-request-rate target passed. The run used k6 0.55.0, Docker 29.10.1 / Compose 5.8.1, and the PostgreSQL 16 Alpine image. Laptop CPU/RAM were not captured, so conformance to the specified 4-core / 8-GB hardware profile cannot be confirmed. `docker-compose.loadtest.yml` built the API from the then-current `backend/Dockerfile`, which starts Uvicorn with `--reload`; therefore the measurement used the pre-F-01 reload-enabled development image, not the cleaned production image. The k6 container writes `loadtest/load-test-summary.json`; this output is ignored by Git and was retained as local run evidence, not committed to the repository. Afterward remove only this disposable stack and its generated data:
 
 ```powershell
 docker compose -f docker-compose.loadtest.yml down --volumes
@@ -56,4 +56,4 @@ docker compose -f docker-compose.loadtest.yml down --volumes
 | `listReminders` p95 | ≤ 300 ms | Run 1: 193.2 ms — Pass; run 2: 208.7 ms — Pass |
 | Failed request rate | < 0.5% | Run 1: 0% — Pass; run 2: 0% — Pass |
 
-**Conclusion:** All load-test thresholds passed on run 2; the run 1 registration miss remains documented for traceability. Backend integration and API-client E2E CI evidence is still pending. Laptop CPU/RAM were not captured, so the NFR hardware profile remains unverified.
+**Conclusion:** All load-test thresholds passed on run 2; the run 1 registration miss remains documented for traceability. The PR #127 CI run at `a7d7395` passed backend tests and all 14 API-client E2E scenarios. Re-run CI after merging the latest `develop` workflow changes into this branch; laptop CPU/RAM were not captured, so the NFR hardware profile remains unverified.
