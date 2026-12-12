@@ -1,6 +1,10 @@
 # Sprint 3 QA Test Report
 
-## Latest QA results — 1–2 December 2026
+## Latest QA results — 12 December 2026
+
+For the F-06 issue [#116](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/116) closeout, the latest backend results are **306 tests** and **95% line coverage**. The earlier 1–2 December results below are retained as historical evidence.
+
+## Historical QA results — 1–2 December 2026
 
 Sprint 3 kabul raporunda test edilen `develop` commit'i `52b918d` (PR #96 sonrası) için backend paketi **288 passed, 6 skipped** ve satır kapsamı **%94** olarak kaydedildi. Mobil Jest koşusunda **153 test geçti**. 2 Aralık tarihli Android cihaz kontrollerinden sonra güncel kabul raporu **34/34 senaryonun geçtiğini, 0 başarısız ve 0 kısmi senaryo kaldığını** kaydediyor. Son commit `5ac6fd4`, bu kabul sonuçlarını dokümante eden PR #104'tür; test edilen uygulama kodu `52b918d`'dir.
 
