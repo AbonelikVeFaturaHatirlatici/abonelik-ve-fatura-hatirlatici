@@ -2,7 +2,7 @@
 
 **Project:** Subscription Reminder Mobile Application
 **Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner and Requirements Engineer
-**Version / date:** 2.2 · 2 December 2026 · Sprint 2 baseline, *Status* column updated for Sprint 3 (version 2.0 of 17 November 2026 superseded version 1.0 of 31 October 2026)
+**Version / date:** 2.3 · 11 December 2026 · Sprint 2 baseline, *Status* column updated for Sprint 3 (version 2.0 of 17 November 2026 superseded version 1.0 of 31 October 2026)
 **Source of truth for live state:** GitHub issues and the milestones `Sprint-1`, `Sprint-2`, `Sprint-3`. This file is the refined baseline of Sprint 2; the *Status* column is updated at every sprint planning and review.
 
 Related documents: [SRS](03-requirements.md) · [Non-functional requirements](07-nonfunctional-requirements.md) · [User flows and prototype specification](08-user-flows-and-prototype-spec.md) · [Decision log](decision-log.md)
@@ -25,6 +25,13 @@ Related documents: [SRS](03-requirements.md) · [Non-functional requirements](07
 | **Sprint 2** | 6 Nov – 24 Nov 2026 (submission deadline 24 Nov, set by the instructor) | Specification and design | SRS, NFRs, refined backlog, Figma prototypes and user flows, C4 and UML, Android skeleton (T-05) |
 | Sprint 3 | 27 Nov – 17 Dec 2026 | First working MVP | Stories US-01 to US-09 and US-11 with CI and at least 50% coverage |
 | Final | 18 – 31 Dec 2026 | Live product | Docker one-command start, integration and end-to-end tests, SonarQube, demonstration |
+
+### Sprint 3 outcome (11 December 2026)
+
+- Stories US-01 to US-09 and US-11 are accepted by the Product Owner; all 34 acceptance tests (AT-01 to AT-34) pass ([acceptance results](../qa/acceptance-test-results-sprint-3.md)).
+- Usability test on the working application: NFR-U1 and NFR-U4 met, 5 of 5 participants ([record](../qa/usability-test-sprint-3.md)).
+- SUS questionnaire: mean score 91.0, 5 of 5 participants at 68 or above ([record](../qa/sus-survey-sprint-3.md)).
+- Done in the final stage: the next renewal date is now prominent on the subscription card (task F-08, [PR #135](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/135), 11 December 2026), a result of the usability test.
 
 ## 3. Epics and features
 
