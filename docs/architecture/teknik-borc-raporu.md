@@ -8,7 +8,7 @@ Bu rapor, kodun mevcut hâlinden çıkarılmış ve her kalemi dosya ve satır n
 
 ## 1. Özet
 
-**12 Aralık güncellemesi.** 15 kalemin 6'sı giderildi (TB-01, TB-02, TB-04, TB-10, TB-11, TB-15), 1'i kısmen giderildi (TB-07), 8'i açık. Açıkların 4'ü teslim sonrasına bilinçli olarak bırakıldı (TB-09, TB-12, TB-13, TB-14). Dört yüksek öncelikli kalemden üçü (TB-01, TB-02, TB-04) kapandı; açık kalan tek yüksek öncelikli kalem TB-03 (zamanlayıcı testi). Backend testleri 294'ten 306'ya (%94 → %95), mobil testler 153'ten 185'e (%69 → %70) çıktı. SonarCloud CI'a bağlandı ve kalite kapısı geçti (bölüm 3). Kalan açık kalemler aşağıdaki tabloda ve bölüm 5'te.
+**12 Aralık güncellemesi.** 16 kalemin 6'sı giderildi (TB-01, TB-02, TB-04, TB-10, TB-11, TB-15), 1'i kısmen giderildi (TB-07), 9'u açık (yeni eklenen TB-16 dahil). Açıkların 5'i teslim sonrasına bilinçli olarak bırakıldı (TB-09, TB-12, TB-13, TB-14, TB-16). Dört yüksek öncelikli kalemden üçü (TB-01, TB-02, TB-04) kapandı; açık kalan tek yüksek öncelikli kalem TB-03 (zamanlayıcı testi). Backend testleri 294'ten 306'ya (%94 → %95), mobil testler 153'ten 185'e (%69 → %70) çıktı. SonarCloud CI'a bağlandı; `develop` üzerinde kalite kapısı geçti, güvenlik, güvenilirlik ve bakım kolaylığında 0 sorun ve A notu, kapsam %79,5 (bölüm 3). Kalan açık kalemler aşağıdaki tabloda ve bölüm 5'te.
 
 **8 Aralık özeti (ilk sürüm).** Sprint 3 sonunda sistem çalışıyor: 34 kabul senaryosunun 34'ü geçti, backend 294 test ve %94 satır kapsamıyla, mobil 153 test ve %69 kapsamla ilerliyor. `ruff check .` temiz, kaynak kodda `TODO`/`FIXME` yok. Kalan borç ağırlıklı olarak **teslimden önce kapatılabilecek küçük altyapı işleri** ve **test kapsamındaki dağılım sorunları** olarak toplanıyor.
 
@@ -29,8 +29,23 @@ Bu rapor, kodun mevcut hâlinden çıkarılmış ve her kalemi dosya ve satır n
 | TB-13 | Sağlık kontrolü veritabanına bakmıyor, yapılandırılmış log yok | Gözlem | Düşük | S | – | Açık (teslim sonrası) |
 | TB-14 | Yenileme hesabı mobilde de kopya olarak duruyor | Mimari | Düşük | S | – | Açık (teslim sonrası) |
 | TB-15 | `CODEOWNERS` mobil test yolu gerçek konumla eşleşmiyor | Süreç | Düşük | XS | – | Giderildi (#131) |
+| TB-16 | CI: `sonarcloud` işinde `actions/setup-node@v4` (Node.js 20 uyarısı) | CI | Düşük | XS | F-02 | Açık (teslim sonrası) |
 
 Öncelik ölçeği: **Yüksek** = canlı demo veya final release'i etkileyebilir, teslimden önce yapılmalı. **Orta** = doğruluk veya güvence riski, mümkünse teslimden önce. **Düşük** = bilinçli olarak sonraya bırakılabilir. Efor: XS < 1 saat, S ≈ yarım gün, M ≈ 1–2 gün.
+
+**Kapanan kalemler ve ilgili PR'lar (12 Aralık).**
+
+| Kalem | Nasıl kapandı | PR |
+|---|---|---|
+| TB-01 | Root olmayan kullanıcı, sağlık denetimi; `--reload` ve bind mount yalnızca `docker-compose.dev.yml` içinde | [#129](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/129) |
+| TB-02 | `JWT_SECRET` zorunlu, yer tutucu reddedilir; `.env` yoksa kalıcı anahtar otomatik üretilir | [#129](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/129) |
+| TB-04 | Bağımlılıklar sabitlendi, test araçları `requirements-dev.txt` içine taşındı | [#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131) |
+| TB-10 | `ci.yml` içindeki "varsa / henüz yok" korumaları kaldırıldı | [#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131) |
+| TB-15 | `CODEOWNERS` mobil test yolları düzeltildi | [#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131) |
+| TB-11 | `jest` paketleri `devDependencies` içine taşındı | [#136](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/136) |
+| TB-07 (kısmen) | SonarCloud ve E2E işi eklendi; docker build ve `generate:api:check` hâlâ yok | [#128](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/128), [#130](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/130), [#127](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/127) |
+
+TB-03 (zamanlayıcı bağlantısı testsiz, `scheduler.py` %63) ve TB-08 (eşzamanlılık testleri) açıktır: `develop` `b0144e1` üzerinde bu kalemlere ait test ve kapsam artışı yoktur.
 
 ## 2. Ölçülen durum
 
@@ -59,15 +74,26 @@ Uyarı sayısının düşmesinin nedeni TB-11: test araç zinciri `devDependenci
 
 ## 3. SonarCloud sonuçları (F-02, F-07)
 
-| Konu | Durum |
-|---|---|
-| Entegrasyon | `sonar-project.properties` ve `ci.yml` içinde `sonarcloud` işi (PR #128, #130). Backend `coverage.xml` ve mobil `lcov.info` içe aktarılıyor; yol dönüşümü CI içinde yapılıyor ve içe aktarma günlüğünde "bulunamadı" uyarısı yok |
-| İlk otomatik analiz (`main`, F-02 ve F-07 öncesi) | ~9,9 bin satır kod · Güvenlik 13 (E) · Güvenilirlik 7 (C) · Bakım kolaylığı 0 (A) · Güvenlik noktaları %100 incelenmiş · Bağımlılık riski 28 · Tekrar %0,5 |
-| Düzeltmeler (F-07, PR #132) | Güvenlik ve güvenilirlik bulguları giderildi: Docker imajında bağlamın tamamı yerine yalnızca çalışma zamanı dosyaları kopyalanıyor ve kod root'a ait kalıyor (S6470, S6504; `.dockerignore` genişletildi); `JWT_SECRET` yer tutucu listesinin adı yanlış pozitifi önlemek için değiştirildi (S2068/S6418; davranış aynı); mobilde düzenli ifade yerine doğrusal e-posta/metin denetimi (`mobile/src/utils/text.ts`, testli); `AuthContext` içinde bilerek beklenmeyen söz için açık `void` ve hata yakalama (S4822); bir testte aynı ifadenin kendisiyle karşılaştırılması beklenen değerle değiştirildi |
-| Son durum | Kalite kapısı **geçti**; güvenlik, güvenilirlik ve bakım kolaylığında **A** notu (takımın 12 Aralık durum özeti) |
-| Bilinen sınır | `develop` SonarCloud'da kısa ömürlü dal olarak çözümleniyor (yalnızca yeni kod ölçülür); genel kapsam yüzdesi `main` üzerindeki ilk CI analizinden sonra görünür (F-04 sonrası). `sonarcloud` işi henüz zorunlu kontrol değildir |
+SonarCloud 10 Aralık'ta CI'a bağlandı. Aşağıdaki son durum `develop` dalındaki analizdir (12 Aralık 2026). Panel: [SonarCloud, `develop`](https://sonarcloud.io/dashboard?id=AbonelikVeFaturaHatirlatici_abonelik-ve-fatura-hatirlatici&branch=develop).
 
-Not: bu bölümdeki "son durum" satırı için kesin sayılar (açık bulgu, kapsam yüzdesi, bağımlılık riski) `main` analizinden sonra eklenecektir; bu rapor sürümü yalnızca doğrulanabilen değerleri yazar.
+| Ölçüt | İlk otomatik analiz (`main`, F-02 ve F-07 öncesi) | Son durum (`develop`, 12 Aralık) |
+|---|---|---|
+| Kalite kapısı | – | **Passed (geçti)** |
+| Güvenlik | 13 sorun (E) | 0 sorun, **A** |
+| Güvenilirlik | 7 sorun (C) | 0 sorun, **A** |
+| Bakım kolaylığı | 0 sorun (A) | 0 sorun, **A** |
+| Güvenlik noktaları (hotspot) | %100 incelenmiş | 0 açık hotspot |
+| Kapsam | – (rapor henüz içe aktarılmıyordu) | **%79,5** |
+| Tekrar (duplication) | %0,5 | %1,0 |
+| Kabul edilen sorun (Accepted) | – | 1 (aşağıda) |
+
+**Nasıl ulaşıldı.** Entegrasyon `sonar-project.properties` ve `ci.yml` içindeki `sonarcloud` işiyle yapıldı (PR #128, #130; backend `coverage.xml` ve mobil `lcov.info` içe aktarılıyor, yol dönüşümü CI içinde). Güvenlik ve güvenilirlik bulguları F-07 kapsamında PR #132 ile giderildi: Docker imajında bağlamın tamamı yerine yalnızca çalışma zamanı dosyaları kopyalanıyor ve kod root'a ait kalıyor (S6470, S6504); `JWT_SECRET` yer tutucu listesinin adı yanlış pozitifi önlemek için değiştirildi (S2068/S6418, davranış aynı); mobilde düzenli ifade yerine doğrusal e-posta/metin denetimi (`mobile/src/utils/text.ts`, testli); `AuthContext` içinde bilerek beklenmeyen söz için açık `void` ve hata yakalama (S4822); bir testte aynı ifadenin kendisiyle karşılaştırılması beklenen değerle değiştirildi.
+
+**Kabul edilen sorun (Accepted issues: 1).** Kural `typescript:S5332` ("Using http protocol is insecure"), dosya `mobile/src/config/env.ts` satır 14, eski adıyla güvenlik noktası (hotspot). Sonar'da 11 Aralık'ta "Won't fix" olarak kabul edildi. Satırdaki değer `DEFAULT_API_BASE_URL = 'http://10.0.2.2:8000'`: Android emülatöründen geliştirme makinesindeki yerel backend'e erişim adresi. Bu adres yalnızca emülatörün kendi makineye açılan iç ağında geçerlidir, gerçek bir ağa çıkmaz ve açık metin trafiği dışarıdan izlenemez. Bilerek düzeltilmedi, çünkü `https` yapılırsa yerel geliştirmede sertifika gerekir ve emülatör bağlantısı kopar. Gerçek ortamda adres `EXPO_PUBLIC_API_BASE_URL` ile derleme sırasında verilir; bu değişken `https` adresi alabilir. Risk düşük (Sonar'da önem: MINOR, etki: LOW).
+
+**Sonar %79,5 ile CI'daki %95 neden farklı.** İki sayı farklı şeyleri ölçüyor. CI'daki %95 yalnızca backend'in satır kapsamıdır (`pytest --cov`, 794/840 satır, %94,5). SonarCloud ise backend ve mobili birlikte ölçer ve tek bir yüzde verir. Mobil satır kapsamı %70,2'dir (494/704 satır), kapsamı düşük olan ekran dosyaları (TB-06) toplamı aşağı çeker. Aynı satır verilerinin birleşik oranı yaklaşık %83,4'tür ((794+494)/(840+704)). Sonar'ın gösterdiği %79,5, bu basit birleşimden yaklaşık 4 puan düşüktür; fark Sonar'ın "kapsanacak satır" sayımının `coverage.py` ve Jest'ten farklı olmasından geliyor olabilir, bu raporda kesin nedeni doğrulanmadı. Backend için kapsam eşiği CI'da %50 olarak sürer.
+
+**Sınırlar.** SonarCloud takım deneme sürümünde çalışıyor; deneme süresi bittikten sonra plan sınırları ayrıca kontrol edilmelidir. `sonarcloud` işi şu an CI'da çalışır ama PR'ları engelleyen zorunlu bir kontrol olarak tanımlanıp tanımlanmadığı depo ayarlarından doğrulanmalıdır.
 
 ## 4. Kalemler
 
@@ -163,6 +189,12 @@ Not: bu bölümdeki "son durum" satırı için kesin sayılar (açık bulgu, kap
 - **Etki:** Mobil test PR'larında QA (`@nadirtaskiran`) otomatik review istenmiyor; `/mobile/` kuralındaki sahipler yine istenir, yani kapsam düşmez.
 - **Öneri:** Kuralı `/mobile/src/**/__tests__/` ve `/mobile/test/` olarak güncelle. `CODEOWNERS` değişikliği yalnızca Architect onayı ister.
 
+### TB-16 · CI: `sonarcloud` işinde `actions/setup-node@v4`
+- **Durum (12 Aralık): açık, teslim sonrası.**
+- **Kanıt:** `.github/workflows/ci.yml` içindeki `sonarcloud` işi `actions/setup-node@v4` kullanıyor; diğer işler `@v7`. SonarCloud işinin günlüğünde Node.js 20 uyarısı görülüyor; uyarının kaynağı Actions günlüğünden ayrıca doğrulanmalı.
+- **Etki:** Şimdilik yalnızca uyarı. Node.js 20 tabanlı eylemler ilerleyen zamanda GitHub tarafından kaldırılırsa iş başarısız olabilir.
+- **Öneri:** `setup-node` sürümünü diğer işlerle aynı (`@v7`) yap ve Sonar eylemi için güncel sürümü kontrol et. Tek satırlık değişiklik; `ci.yml` değişikliği Architect onayı ister.
+
 ## 5. Bilinçli kabul edilen sınırlar (borç sayılmaz)
 
 Bunlar eksiklik değil, belgelenmiş kararlardır. Rapora yalnızca savunma sunumunda sorulursa diye ekleniyor.
@@ -173,7 +205,7 @@ Bunlar eksiklik değil, belgelenmiş kararlardır. Rapora yalnızca savunma sunu
 
 ## 6. Önerilen sıra
 
-12 Aralık durumu: 1. maddedeki kalemler (TB-01, TB-02, TB-04) ve 2. maddedeki TB-10, TB-11, TB-15 kapandı. Kalan iş TB-05, TB-03, TB-06, TB-08 ve TB-07'nin eksik adımları; zaman kalırsa bu sırayla ele alınır, aksi hâlde teslim sonrası listesinde kalır.
+12 Aralık durumu: 1. maddedeki kalemler (TB-01, TB-02, TB-04) ve 2. maddedeki TB-10, TB-11, TB-15 kapandı. Kalan iş TB-03 (zamanlayıcı kapsamı %63), TB-05, TB-06, TB-08 ve TB-07'nin eksik adımları (docker build, `generate:api:check`); zaman kalırsa bu sırayla ele alınır, aksi hâlde teslim sonrası listesinde kalır.
 
 1. **Hemen, küçük ve riskli (F-01 / F-03 ile birlikte, Ahmet ve Buğra):** TB-01, TB-02, TB-04. Final release'in "tek komutla Docker" ve "temiz makine" şartlarını doğrudan etkiliyorlar.
 2. **Bu hafta, ucuz düzeltmeler:** TB-05 (tek satır), TB-10, TB-11, TB-15. Her biri bir saatten kısa; sözleşmeye dokunmaz.
