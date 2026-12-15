@@ -72,6 +72,15 @@ Aynı komutlarla 12 Aralık 2026'da `develop` `b0144e1` üzerinde, PostgreSQL 16
 
 Uyarı sayısının düşmesinin nedeni TB-11: test araç zinciri `devDependencies`'e taşındı. Kalan altı uyarı Expo/React Native zincirinden geliyor; çözümü Expo sürüm yükseltmesidir ve teslim sonrasına bırakıldı.
 
+**NFR-P3: günlük iş 10.000 abonelikte (15 Aralık).** Gereksinim: 10.000 aktif abonelik üzerinde tek çalıştırma en çok 60 sn sürer ve aynı hatırlatmaları üretir. Ölçüm için `backend/tests/test_reminder_job_scale.py` eklendi; gerçek PostgreSQL 16 üzerinde `run_daily_reminder_job` bütün akışıyla (üretim ve gönderim) çalışır, 1.000 kullanıcı ve 10.000 abonelik tohumlanır, beklenen hatırlatma kümesi işten bağımsız olarak `due_reminders` ile hesaplanıp karşılaştırılır ve ikinci çalıştırmada yeni kayıt çıkmadığı doğrulanır. Ölçüm 2 çekirdekli, paylaşımlı bir ortamda yapıldı; süreler ortama göre değişir.
+
+| Senaryo | Üretilen ve gönderilen hatırlatma | Süre | NFR-P3 (≤ 60 sn) |
+|---|---|---|---|
+| Gerçekçi: yenilemeler 28 güne yayılmış, aylık ve yıllık karışık | 1.145 | 4,2 sn (üretim 0,2 sn, gönderim 3,9 sn) | Karşılandı, büyük payla |
+| En kötü durum: 10.000 aboneliğin hepsi aynı gün yenileniyor | 20.000 | 104 sn (tek ölçüm; 16.000 hatırlatmalık ön denemelerde 54 ile 74 sn) | Karşılanmadı |
+
+İki senaryoda da çift kayıt yok, başarısız gönderim yok, ikinci çalıştırma 0 kayıt üretiyor ve 0 gönderiyor; yani doğruluk (NFR-R1) korunuyor, yalnızca en kötü durumda süre aşılıyor. Süreyi belirleyen şey gönderim aşaması: her hatırlatma tek başına bir işlemde kilitlenip işaretleniyor (yaklaşık 3,4 ms, en yavaş denemede 5 ms) ve üretim aşaması toplu çalıştığı için 20.000 kayıtta bile 3 sn'den kısa sürüyor. Bu tasarım bilinçli: bir hatırlatma iki kez gönderilmez ve başarısız bir gönderim diğerlerini geri almaz. Normalde her gün yalnızca yenilemesi 1 ve 3 gün sonra olan abonelikler için hatırlatma işlenir, bu yüzden en kötü durum, abonelerin çoğunun aynı gün yenilendiği uç bir dağılımdır. Çözüm yolu TB-12'de: gönderimi gruplu işleme almak. Teslim sonrasına bırakıldı.
+
 ## 3. SonarCloud sonuçları (F-02, F-07)
 
 SonarCloud 10 Aralık'ta CI'a bağlandı. Aşağıdaki son durum `develop` dalındaki analizdir (12 Aralık 2026). Panel: [SonarCloud, `develop`](https://sonarcloud.io/dashboard?id=AbonelikVeFaturaHatirlatici_abonelik-ve-fatura-hatirlatici&branch=develop).
@@ -169,7 +178,7 @@ SonarCloud 10 Aralık'ta CI'a bağlandı. Aşağıdaki son durum `develop` dalı
 - **Durum (12 Aralık): açık.** Sözleşme değişikliği gerektirdiği için teslim sonrası.
 - **Kanıt:** `backend/app/services/subscriptions.py:49` ve `backend/app/services/reminders.py:12` tüm kayıtları döndürüyor; `api/openapi.yaml` içinde `limit`/`offset` parametresi yok. `reminder_job.py` her gün tüm aktif abonelikleri okuyup `rows = list(...)` ile belleğe alıyor (satır 89). Hatırlatmalar silinmiyor.
 - **Etki:** MVP ölçeğinde (kullanıcı başına birkaç abonelik) sorun yok. Hatırlatma sayısı zamanla sürekli artar (her abonelik her dönem iki kayıt), liste yanıtı büyür.
-- **Öneri:** Sayfalama sözleşme değişikliği olduğundan teslim sonrası bırakılsın. Günlük iş için `yield_per` ile akış zaten başlatılmış, `rows` listesi parça parça yazılacak şekilde sadeleştirilebilir.
+- **Öneri:** Sayfalama sözleşme değişikliği olduğundan teslim sonrası bırakılsın. Günlük iş için `yield_per` ile akış zaten başlatılmış, `rows` listesi parça parça yazılacak şekilde sadeleştirilebilir. Gönderim aşamasının her hatırlatma için ayrı işlem açması (NFR-P3 ölçümüne bakın), en kötü durumda 20.000 hatırlatmayı 104 sn'de işliyor. Gruplu kilitleme (örneğin `FOR UPDATE SKIP LOCKED` ile gruplar halinde) süreyi kısaltması beklenen çözümdür, ama ölçülmedi.
 
 ### TB-13 · Sağlık kontrolü ve gözlemlenebilirlik
 - **Durum (12 Aralık): açık.** `/health` hâlâ sabit yanıt veriyor; konteyner sağlık denetimi bu uca bağlı olduğundan veritabanı kesintisini göstermez.
