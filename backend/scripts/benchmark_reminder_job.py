@@ -8,7 +8,7 @@ import json
 import logging
 import time
 import uuid
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import make_url
@@ -22,7 +22,7 @@ from app.services.reminder_job import run_daily_reminder_job
 COUNT = 10_000
 BATCH_SIZE = 1_000
 TODAY = date(2026, 12, 15)
-CREATED = datetime(2026, 11, 1, tzinfo=timezone.utc)
+CREATED = datetime(2026, 11, 1, tzinfo=UTC)
 
 
 def reminder_keys() -> set[tuple]:
