@@ -1,10 +1,21 @@
 # QA Test Senaryoları
 
 **İlgili plan:** [QA Test Planı](test-plan.md)  
-**Durum:** Sprint 3'te auth ve abonelik API senaryoları gerçek PostgreSQL üzerinde otomatikleştirildi. 30 Kasım 2026 yeniden doğrulamasında 90 API testinin tamamı geçti. Tam backend paketinde 254 test başarılı oldu ve birleşik satır kapsamı %88,48 ölçüldü. Ayrıntılı sonuç ve kalan kapsam [backend test raporunda](backend-test-report-sprint-3.md) yer alır.
+**Durum:** Final kabul kaydı 306 başarılı backend testi ve %95 satır kapsamı bildiriyor. 30 Kasım koşusundaki 254 test ve %88,48 kapsam tarihsel kanıttır. Ayrıntılar [backend test raporunda](backend-test-report-sprint-3.md) ve [final entegrasyon raporunda](integration-test-report.md) yer alır.
 **Kaynak:** Teknik belge v4, `api/openapi.yaml`, US-01–US-10 issue'ları ve ders proje yönergesi
 
 Bu senaryolar, mevcut proje kuralları ve Architect/PO kararlarına göre hazırlanmıştır. Beklenen sonuçlar uygulama ve onaylı `api/openapi.yaml` ile doğrulanmadan kesin kabul kriteri sayılmaz. Kalan sözleşme uyumu ve uygulama doğrulamaları belgenin son bölümlerindedir. Bir test başarısız olursa gerçek sonuç, build/commit bilgisi ve kanıt ilgili issue/PR'a eklenmelidir.
+
+## Final izlenebilirlik eki
+
+| Story | Senaryo ve beklenen sonuç | Otomatik test / kanıt |
+|---|---|---|
+| US-02 | Geçerli giriş JWT döndürür. Hatalı parola ve bilinmeyen e-posta aynı `401` yanıtını verir. | `backend/tests/test_auth_api.py::test_login_returns_a_valid_24_hour_jwt`, `::test_wrong_password_and_unknown_email_return_the_same_error` |
+| US-07 | Ay sonu ve artık yıl tarihleri başlangıçtan hesaplanır. Yenileme günü sonraki döneme geçilir. | `backend/tests/test_renewal.py`, `backend/tests/test_renewal_api.py::test_next_renewal_date_through_the_api`, `::test_renewal_on_the_renewal_day_moves_to_the_next_period` |
+| US-09 | Hatırlatmalar yalnızca sahibine, en yeni önce döner. Tokensız istek `401`, yazma yöntemleri `405` döndürür. | `backend/tests/test_reminders_api.py::test_at28_lists_only_the_callers_reminders`, `::test_at28_newest_remind_on_first_regardless_of_creation_order`, `::test_at28_without_a_token_is_401`, `::test_at29_write_methods_on_reminders_are_405` |
+| US-11 | Çıkış tokenı siler ve sunucu çağrısı yapmaz. Korumalı istekte `401` oturumu kapatır ve giriş mesajını gösterir. | `mobile/src/context/__tests__/AuthContext.test.tsx` (AT-31, AT-32), `mobile/src/screens/__tests__/AuthScreen.test.tsx` (AT-32), `mobile/src/api/__tests__/httpApi.test.ts` |
+
+Backend ve mobil CI sonuçları [final entegrasyon raporunda](integration-test-report.md) ve [kabul kaydında](acceptance-test-results-sprint-3.md) yer alır. AT-31 için geri düğmesi davranışının ayrı cihaz kaydı bulunmadığı kabul kaydında belirtilmiştir.
 
 ## PR #4 incelemesi
 

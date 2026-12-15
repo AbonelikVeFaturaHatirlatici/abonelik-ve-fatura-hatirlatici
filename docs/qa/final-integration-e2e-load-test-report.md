@@ -1,6 +1,6 @@
 # Final Integration, E2E, and Load Test Report
 
-**Status:** The isolated k6 load-test acceptance criteria passed on the repeat run on 10 December 2026. The CI run for PR #127 at commit `a7d7395` passed all five jobs, including `backend-test` and `api-e2e`; backend coverage was 94% and all 14 API-client E2E scenarios passed. The CI workflow has since been aligned with the latest `develop` version, so that workflow update still needs a fresh CI run before merge. The first load run exceeded the `registerUser` p95 target and emitted a high-cardinality warning; the refined harness passed all load thresholds without that warning.
+**Status:** The isolated k6 repeat run passed on 10 December 2026. The final acceptance record reports 306 backend tests and 95% line coverage. The [develop CI run](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/actions/runs/49018176005) passed all five jobs, including `backend-test` and `api-e2e`; the recorded E2E run passed all 14 scenarios. On 15 December, the [NFR-P3 daily job measurement](load-test-report.md#nfr-p3-daily-job) passed in 16.533 s for 10,000 subscriptions. The first load run exceeded the `registerUser` p95 target and emitted a high-cardinality warning; the refined harness passed all load thresholds without that warning.
 
 ## Scope and acceptance criteria
 
@@ -56,4 +56,4 @@ docker compose -f docker-compose.loadtest.yml down --volumes
 | `listReminders` p95 | ≤ 300 ms | Run 1: 193.2 ms — Pass; run 2: 208.7 ms — Pass |
 | Failed request rate | < 0.5% | Run 1: 0% — Pass; run 2: 0% — Pass |
 
-**Conclusion:** All load-test thresholds passed on run 2; the run 1 registration miss remains documented for traceability. The PR #127 CI run at `a7d7395` passed backend tests and all 14 API-client E2E scenarios. Re-run CI after merging the latest `develop` workflow changes into this branch; laptop CPU/RAM were not captured, so the NFR hardware profile remains unverified.
+**Conclusion:** All load-test thresholds passed on run 2; the run 1 registration miss remains documented for traceability. The [develop CI run](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/actions/runs/49018176005) passed backend and API E2E jobs. Laptop CPU/RAM were not captured, so the NFR-P1 hardware profile remains unverified. The [NFR-P3 report](load-test-report.md#nfr-p3-daily-job) records the separate daily job measurement.
