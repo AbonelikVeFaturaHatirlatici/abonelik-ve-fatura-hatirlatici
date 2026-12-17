@@ -4,10 +4,12 @@
 |---|---|
 | Proje | Abonelik ve Fatura Hatırlatıcı Mobil Uygulaması |
 | Sorumlu rol | Quality Assurance ve Test Automation Engineer |
-| Durum | Taslak - PO ve Architect incelemesi bekliyor |
+| Durum | Sprint 1–3 ve final doğrulama kayıtları mevcut |
 | Kapsam | Sprint 1 test yaklaşımı ve Sprint 3 backend API otomasyonu |
 
 ## 1. Amaç ve mevcut durum
+
+Final entegrasyon, E2E ve yük sonuçları [F-06 raporunda](final-integration-e2e-load-test-report.md), 10.000 abonelik günlük iş ölçümü [yük test raporunda](load-test-report.md#nfr-p3-daily-job) kayıtlıdır.
 
 Bu plan, test senaryolarını backlog ile izlemek ve uygulama hazır olduğunda testleri yürütmek için kullanılır. Sprint 1 puanlanan teslimleri ayrı bir otomatik test paketi istemiyor. Bu aşamadaki QA çalışması kabul kriterlerini ve API sözleşmesini test edilebilirlik açısından incelemektir.
 
