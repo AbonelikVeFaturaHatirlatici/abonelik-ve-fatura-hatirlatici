@@ -3,7 +3,7 @@
 **Project:** Subscription Reminder Mobile Application
 **Course:** BM 321 / SENG 321 · Software Engineering Project · Sprint 2 · Team 11
 **Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner and Requirements Engineer
-**Version / date:** 1.2 · 15 December 2026 (final-stage results added in section 6.4; version 1.1 of 11 December 2026: Sprint 3 results added in section 6.3; version 1.0 of 17 November 2026)
+**Version / date:** 1.2 · 17 December 2026 (final-stage results added in section 6.4; version 1.1 of 11 December 2026: Sprint 3 results added in section 6.3; version 1.0 of 17 November 2026)
 **Applies decisions:** D-26 and D-27 in [decision-log.md](decision-log.md); replaces the eight short NFRs of the Requirements Specification version 1.0 (mapping in section 7)
 **Status:** Targets proposed by the Product Owner; to be acknowledged by the Architect, QA and DevOps in the pull request review (decision D-27)
 
@@ -191,9 +191,9 @@ Status of the requirements that are checked in the final stage (section 6.1). "N
 |---|---|---|---|---|
 | NFR-P1 | p95 ≤ 300 ms (≤ 800 ms for registration and login); error rate ≤ 0.5% | k6, 20 virtual users, 5 minutes, 1,000 users and 20,000 subscriptions: all seven p95 targets passed, 0% failed requests (second run, 10 Dec 2026; the first run missed the registration target, 1,193 ms) | [final-integration-e2e-load-test-report.md](../qa/final-integration-e2e-load-test-report.md) | Met |
 | NFR-M1 | Coverage ≥ 50% | Backend 95% (306 tests passed); mobile 70.2% (185 tests passed); `develop` at `fc5dc72` | [acceptance-test-results-sprint-3.md](../qa/acceptance-test-results-sprint-3.md) section 5 | Met |
-| NFR-M4 | SonarQube gate: 0 blocker and 0 critical; duplication ≤ 3%; maintainability A; debt ratio ≤ 5% | SonarCloud gate passed on `develop` (12 Dec 2026): 0 security, 0 reliability and 0 maintainability issues (ratings A), duplication 1.0%, 1 accepted issue (documented). The technical-debt ratio value is not stated in the report. | [teknik-borc-raporu.md](../architecture/teknik-borc-raporu.md) section 3 | Met (debt ratio value to be added) |
+| NFR-M4 | SonarQube gate: 0 blocker and 0 critical; duplication ≤ 3%; maintainability A; debt ratio ≤ 5% | SonarCloud gate passed on `develop` (12 Dec 2026): 0 security, 0 reliability and 0 maintainability issues (ratings A), duplication 1.0%, 1 accepted issue (documented). A maintainability rating of A means a technical-debt ratio of at most 5%; the exact value is on the SonarCloud panel. | [teknik-borc-raporu.md](../architecture/teknik-borc-raporu.md) section 3 | Met (maintainability rating A means a debt ratio of at most 5%; the exact value is on the SonarCloud panel) |
 | NFR-D1 | One command start, `GET /health` within 120 s, repeated on 2 machines | First machine (Windows 11, Docker Desktop): healthy in 12.4 s. The repeat on a second machine is not recorded yet. | [clean-install-and-apk.md](../devops/clean-install-and-apk.md) section 1 | Partly met (second machine open) |
-| NFR-P3 | Daily job over 10,000 active subscriptions in ≤ 60 s | No evidence yet. The test report has no run of the job with 10,000 subscriptions. | none | Open (owners: Architect, QA) |
+| NFR-P3 | Daily job over 10,000 active subscriptions in ≤ 60 s | Real daily job on PostgreSQL 16 with 10,000 active subscriptions: 16.5 s, 10,000 reminders generated and sent, 0 failures; ten runs over 1,000 subscriptions produced the same reminders (15 Dec 2026, one local run) | [load-test-report.md](../qa/load-test-report.md#nfr-p3-daily-job) | Met |
 | NFR-R4 | After `docker compose restart`, `GET /health` is `200` within 60 s and no data is lost (3 repetitions) | No evidence yet. | none | Open (owner: DevOps) |
 | NFR-U1, U2, U3, U4 | see section 6.3 | Results of the Sprint 3 tests (usability test and SUS questionnaire) | section 6.3 | See 6.3 (NFR-U3 partly: 130% font check not done) |
 
