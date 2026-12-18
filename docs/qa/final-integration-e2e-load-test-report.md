@@ -1,5 +1,11 @@
 # Final Integration, E2E, and Load Test Report
 
+## Local F-05 verification on 18 December 2026
+
+The [backend suite](integration-test-report.md) passed 311 tests with 97% line coverage. The [Docker Compose E2E run](e2e-test-report.md) passed 15 scenarios. Earlier results below describe their original runs.
+
+## Previous evidence
+
 **Status:** The isolated k6 repeat run passed on 10 December 2026. The final acceptance record reports 306 backend tests and 95% line coverage. The [develop CI run](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/actions/runs/49018176005) passed all five jobs, including `backend-test` and `api-e2e`; the recorded E2E run passed all 14 scenarios. On 15 December, the [NFR-P3 daily job measurement](load-test-report.md#nfr-p3-daily-job) passed in 16.533 s for 10,000 subscriptions. The first load run exceeded the `registerUser` p95 target and emitted a high-cardinality warning; the refined harness passed all load thresholds without that warning.
 
 ## Scope and acceptance criteria
