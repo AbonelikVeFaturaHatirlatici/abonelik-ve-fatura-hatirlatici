@@ -5,6 +5,8 @@ Subscription Reminder is an Android mobile application (React Native + Expo, Typ
 - **API Contract (Single Source of Truth):** [`api/openapi.yaml`](api/openapi.yaml)
 - **Sprint 1 Submission:** [`docs/SPRINT-1-SUBMISSION.md`](docs/SPRINT-1-SUBMISSION.md)
 - **Sprint 2 Submission:** [`docs/SPRINT-2-SUBMISSION.md`](docs/SPRINT-2-SUBMISSION.md)
+- **Sprint 3 Submission:** [`docs/SPRINT-3-SUBMISSION.md`](docs/SPRINT-3-SUBMISSION.md)
+- **Final Submission:** `docs/FINAL-SUBMISSION.md` *(to be linked once F-15 merges)*
 - **Architecture & ADRs:** [`docs/architecture/`](docs/architecture/) · [`docs/adr/`](docs/adr/)
 - **Mobile Application Documentation:** [`mobile/README.md`](mobile/README.md)
 - **Clean-Machine Verification & Demo APK Notes (F-03 / NFR-D1):** [`docs/devops/clean-install-and-apk.md`](docs/devops/clean-install-and-apk.md)
