@@ -1,6 +1,6 @@
 /**
  * Exercises the app's typed HTTP client against a real FastAPI + PostgreSQL stack.
- * The CI job starts an isolated PostgreSQL service and the API before running this.
+ * The CI job starts PostgreSQL and the API with Docker Compose before running this.
  */
 import { createHttpApi } from '../src/api/httpApi';
 import { isApiRequestError } from '../src/data/apiError';
@@ -180,6 +180,11 @@ async function main(): Promise<void> {
     assert(recreated.status === 'active', 'yeniden eklenen abonelik active değil');
     const removed = await api.cancelSubscription(recreated.id);
     assert(removed.status === 'cancelled', 'test kaydı temizlenemedi');
+  });
+
+  await step('local logout clears the token and protected requests return 401', async () => {
+    accessToken = null;
+    await expectApiError(api.listSubscriptions(), 401, 'UNAUTHORIZED');
   });
 
   console.log(`\n${passed.length} E2E senaryosu geçti.`);
