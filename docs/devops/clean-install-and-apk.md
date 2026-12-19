@@ -41,7 +41,7 @@ NFR-D1'deki "2 makinede tekrar" koşulu için ikinci makine doğrulaması, 1. ma
 | Makine | İşletim Sistemi / Docker | `.env` Durumu | `docker compose up -d --build --wait` + `/health` | Hedef | Durum / Kanıt |
 |---|---|---|---|---|---|
 | Makine 1 | Windows 11 + Docker Desktop `29.9.2` | Yok (`api_secrets` otomatik) | **12,4 sn** | ≤ 120 sn | **Geçti** (PR [#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131)) |
-| Makine 2 | Ubuntu Linux (`ubuntu-latest`, GitHub Actions) | Yok (`api_secrets` otomatik) | _PR CI koşusu sonrası işlenecek_ | ≤ 120 sn | _PR CI koşusu bekleniyor_ (`.github/workflows/nfr-d1-clean-install.yml`) |
+| Makine 2 | Ubuntu Linux (`ubuntu-latest`, GitHub Actions) | Yok (`api_secrets` otomatik) | **≤ 39 sn** *(adım toplamı 39 sn: build + `up --wait` + `/health` + hatırlatma işi)* | ≤ 120 sn | **Geçti** ([CI run #50459128863](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/actions/runs/50459128863), PR [#150](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/150)) |
 
 ---
 
