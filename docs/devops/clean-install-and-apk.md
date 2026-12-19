@@ -32,7 +32,16 @@ Docker kurulu temiz bir makinede yalnızca [`README.md`](../../README.md) adıml
 - **Bulgu:** `README.md` içindeki `docker compose exec api python -c ...` komutu konteynerin `ENTRYPOINT` betiğini atladığı için, `backend/.env` olmadan başlatılan konteynerde `JWT_SECRET` ortam değişkeni boş geliyordu.
 - **Çözüm (PR #131):** `backend/app/infra/config.py` dosyasına `JWT_SECRET_FILE` (`/var/lib/abonelik/jwt_secret`) yedek okuma desteği ve `backend/tests/test_config.py` birim testi eklendi; `docker-compose.yml` bu değişkeni tanımlayacak şekilde güncellendi.
 
-> **Not (İkinci Makine Tekrarı):** NFR-D1 ölçüm yöntemindeki "2 makinede tekrar" koşulu için ikinci doğrulama, PR #131 birleştikten sonra farklı bir ekip üyesinin makinesinde (QA / Lead Architect) aynı adımlarla tekrarlanıp bu tabloya eklenebilir.
+### Makine 2 Doğrulaması (Temiz Ubuntu Linux — GitHub Actions `ubuntu-latest`)
+NFR-D1'deki "2 makinede tekrar" koşulu için ikinci makine doğrulaması, 1. makineden (Windows 11 + Docker Desktop) farklı bir işletim sistemi ve sıfır konteyner ortamı olan **GitHub Actions `ubuntu-latest` (Ubuntu Linux + Docker Engine)** üzerinde otomatikleştirilmiştir:
+
+- **Doğrulama Akışı:** [`.github/workflows/nfr-d1-clean-install.yml`](../../.github/workflows/nfr-d1-clean-install.yml)
+- **Kontrol Edilen Adımlar:** `backend/.env` olmadan temiz checkout → `docker compose up -d --build --wait` süre ölçümü (hedef ≤ 120 sn) → `GET /health` `200 {"status":"ok"}` → `/var/lib/abonelik/jwt_secret` kontrolü → `docker compose exec -T api python -c ...` hatırlatma işi çalıştırması.
+
+| Makine | İşletim Sistemi / Docker | `.env` Durumu | `docker compose up -d --build --wait` + `/health` | Hedef | Durum / Kanıt |
+|---|---|---|---|---|---|
+| Makine 1 | Windows 11 + Docker Desktop `29.9.2` | Yok (`api_secrets` otomatik) | **12,4 sn** | ≤ 120 sn | **Geçti** (PR [#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131)) |
+| Makine 2 | Ubuntu Linux (`ubuntu-latest`, GitHub Actions) | Yok (`api_secrets` otomatik) | **≤ 39 sn** *(adım toplamı 39 sn: build + `up --wait` + `/health` + hatırlatma işi)* | ≤ 120 sn | **Geçti** ([CI run #50459128863](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/actions/runs/50459128863), PR [#150](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/150)) |
 
 ---
 
