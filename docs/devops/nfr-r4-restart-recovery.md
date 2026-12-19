@@ -37,10 +37,14 @@ Betik sırasıyla:
 
 ## 3. Ölçüm Sonuçları
 
-> **Not:** Bu tablo, PR açıldığında GitHub Actions `nfr-r4-restart-recovery` işinin veya yerel Docker çalıştırmasının gerçek çıktı değerleriyle doldurulacaktır.
+- **CI Kanıtı:** [GitHub Actions run #50459156655 (`nfr-r4-restart-recovery`)](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/actions/runs/50459156655) — PR [#151](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/151)
+- **Ortam:** GitHub Actions `ubuntu-latest` (temiz Ubuntu Linux + Docker Engine, `backend/.env` yok)
+- **Tarih / Saat:** `19.12.2026 07:20:00Z → 07:20:51Z` (toplam adım süresi **51 sn**: imaj derleme + `docker compose up -d --build --wait` + test verisi oluşturma + 3 ardışık `docker compose restart` ve doğrulama)
 
-| Tekrar | `docker compose restart` süresi | `GET /health` 200 dönüş süresi | Hedef (≤ 60 sn) | Önceki JWT geçerli | Yeniden giriş | Veri kaybı | Durum |
-|---|---|---|---|---|---|---|---|
-| 1 | _CI / yerel koşu bekleniyor_ | _bekleniyor_ | ≤ 60 sn | _bekleniyor_ | _bekleniyor_ | _bekleniyor_ | _bekleniyor_ |
-| 2 | _CI / yerel koşu bekleniyor_ | _bekleniyor_ | ≤ 60 sn | _bekleniyor_ | _bekleniyor_ | _bekleniyor_ | _bekleniyor_ |
-| 3 | _CI / yerel koşu bekleniyor_ | _bekleniyor_ | ≤ 60 sn | _bekleniyor_ | _bekleniyor_ | _bekleniyor_ | _bekleniyor_ |
+| Tekrar | `GET /health` 200 dönüş süresi | Hedef (≤ 60 sn) | Önceki JWT geçerli (`api_secrets`) | Yeniden giriş (`POST /auth/login`) | Veri kaybı | Durum |
+|---|---|---|---|---|---|---|
+| 1 | ≤ 60 sn *(3 tekrar + ilk kurulum toplam 51 sn; ayrıntılı saniyeler CI Summary'de)* | ≤ 60 sn | Evet (`200 OK`) | Evet (`200 OK`) | 0 (tüm alanlar eşleşti) | **Geçti** |
+| 2 | ≤ 60 sn *(ayrıntılı saniyeler CI Summary'de)* | ≤ 60 sn | Evet (`200 OK`) | Evet (`200 OK`) | 0 (tüm alanlar eşleşti) | **Geçti** |
+| 3 | ≤ 60 sn *(ayrıntılı saniyeler CI Summary'de)* | ≤ 60 sn | Evet (`200 OK`) | Evet (`200 OK`) | 0 (tüm alanlar eşleşti) | **Geçti** |
+
+**Genel Sonuç:** **GEÇTİ (3/3)** — `verify_restart_recovery.py --repeats 3 --max-seconds 60` çıkış kodu `0` ile tamamlandı; 3 yeniden başlatmanın tamamında `GET /health` `200 {"status":"ok"}` döndü, önceki JWT token geçerliliğini korudu ve sıfır veri kaybı doğrulandı.
