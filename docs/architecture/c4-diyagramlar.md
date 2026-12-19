@@ -67,11 +67,11 @@ flowchart TB
 | NotificationPort | Notification interface; mock record in the first release | ADR-002 |
 | PostgreSQL | Persistent data; unique constraints also protect the rules in the database | ADR-002, ADR-003 |
  
-How it runs: Docker Compose starts two containers: `api` (API + daily job) and `db` (PostgreSQL). The mobile app runs on the device. In the Android emulator the API address is `http://10.0.2.2:8000`.
+How it runs: Docker Compose starts two containers: `api` (API + daily job) and `db` (PostgreSQL). One `docker compose up -d --build` command is enough; no `.env` file is needed, because the `api` entrypoint generates the `JWT_SECRET` on the first start and keeps it in a volume (F-01). The mobile app runs on the device. In the Android emulator the API address is `http://10.0.2.2:8000`.
  
 Change introduced in Sprint 2: The mobile app calls the API through a typed client generated from the `api/openapi.yaml` contract (S2-06, ADR-006). During development, the Prism mock server can be used before the backend is ready.
 
-Change introduced in Sprint 3: The tests run against a real PostgreSQL 16 database. GitHub Actions has three jobs: `openapi-lint` (Spectral), `backend-test` (ruff and pytest with a `postgres:16-alpine` service container, coverage at least 50%) and `mobile-lint` (ESLint, TypeScript check and Jest, coverage at least 50%) (ADR-005). The `api` container starts the daily job from the application lifespan unless `SCHEDULER_ENABLED=false`.
+Change introduced in Sprint 3: The tests run against a real PostgreSQL 16 database. GitHub Actions has five jobs (`api-e2e` and `sonarcloud` were added for the final): `openapi-lint` (Spectral), `backend-test` (ruff and pytest with a `postgres:16-alpine` service container, coverage at least 50%), `api-e2e` (14 end-to-end scenarios against the real API and PostgreSQL), `mobile-lint` (ESLint, TypeScript check and Jest, coverage at least 50%) and `sonarcloud` (static analysis and quality gate, using the backend and mobile coverage reports) (ADR-005). The `api` container starts the daily job from the application lifespan unless `SCHEDULER_ENABLED=false`.
  
 ## Level 3: Components (Backend API)
  

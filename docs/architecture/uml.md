@@ -2,7 +2,7 @@
 
 GitHub renders the Mermaid diagrams on this page automatically. The diagrams are consistent with the `api/openapi.yaml` contract, `docs/architecture/db-semasi.md` and the ADRs; if they ever conflict, the contract and the ADRs win.
 
-Contents: 1. Class diagram · 2. Sequence diagrams (login, create subscription, daily reminder job) · 3. State diagrams · 4. Deployment diagram (S2-12, added by DevOps)
+Contents: 1. Class diagram · 2. Sequence diagrams (login, create subscription, daily reminder job) · 3. State diagrams · 4. Deployment diagram (final state: production Docker mode, F-01)
 
 ## 1. Class diagram
 
@@ -240,7 +240,7 @@ stateDiagram-v2
 
 ## 4. Deployment diagram
 
-Docker Compose (`api` and `db` containers) on the host machine and the React Native (Expo) mobile app running on the Android Emulator ([ADR-001](../adr/ADR-001-moduler-monolit.md), [ADR-004](../adr/ADR-004-teknoloji-secimi.md)).
+Docker Compose (`api` and `db` containers) on the host machine and the React Native (Expo) mobile app running on the Android Emulator ([ADR-001](../adr/ADR-001-moduler-monolit.md), [ADR-004](../adr/ADR-004-teknoloji-secimi.md)). The default `docker-compose.yml` is the production mode of the final release (F-01): one `docker compose up -d --build` command, no `.env` file, no source mount.
 
 ```mermaid
 flowchart LR
@@ -249,28 +249,29 @@ flowchart LR
     end
 
     subgraph Host["Host Machine (Docker Compose)"]
-        API["Container: abonelik_api (api)\nFastAPI + Uvicorn + APScheduler\nPort: 8000:8000"]
-        DB[("Container: abonelik_db (db)\nPostgreSQL 16-alpine\nPort: 5432:5432")]
-        BindMount["./backend -> /app\n(backend/.env)"]
+        API["Container: abonelik_api (api)\nFastAPI + Uvicorn + APScheduler\nnon-root user, healthcheck GET /health\nPort: 8000:8000"]
+        DB[("Container: abonelik_db (db)\nPostgreSQL 16-alpine\nhealthcheck pg_isready\nPort: 5432:5432")]
+        SecretVolume[("Volume: api_secrets\n/var/lib/abonelik/jwt_secret\n(generated on first start)")]
         PgVolume[("Volume: postgres_data\n-> /var/lib/postgresql/data")]
     end
 
     subgraph CI["GitHub Actions (CI)"]
-        Checks["openapi-lint, backend-test (postgres:16-alpine service),<br/>mobile-lint (ESLint, TypeScript, Jest)"]
+        Checks["openapi-lint, backend-test (postgres:16-alpine service),<br/>api-e2e (14 scenarios, postgres service), mobile-lint,<br/>sonarcloud (quality gate)"]
     end
 
     Mobile -->|"HTTP / JSON (Bearer JWT)\nhttp://10.0.2.2:8000"| API
     API -->|"SQLAlchemy / TCP\npostgresql://db:5432/abonelik"| DB
-    BindMount -.-> API
+    SecretVolume -.-> API
     DB -.-> PgVolume
 ```
 
 Notes:
 - The Android Emulator reaches the host machine's port `8000` via `http://10.0.2.2:8000`.
-- `api` waits for `db` (`pg_isready` healthcheck) and runs `alembic upgrade head` on startup. The current Compose file starts `uvicorn` with `--reload` and mounts `./backend` into the container (a development setup).
+- `api` waits for `db` (`pg_isready` healthcheck). The container entrypoint (`docker-entrypoint.sh`) first checks `JWT_SECRET`. If it is empty, the entrypoint reads the key from the `api_secrets` volume or, on the first start, generates a random 256-bit key and stores it there. The image then runs `alembic upgrade head` and starts `uvicorn` without `--reload`. The application runs as a non-root user and only the files needed at run time are copied into the image; the source code is not mounted.
+- No `.env` file is needed. `backend/.env` is read only if it exists (`required: false`; template: `backend/.env.example`). The database password defaults to a local-only value and can be overridden with `POSTGRES_PASSWORD`.
+- Development mode is a separate override: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build` mounts `./backend` into the container and starts `uvicorn` with `--reload`. `docker-compose.loadtest.yml` is a third file for the load test (own database on port `5433`, API on port `8001`, `k6` under the `loadtest` profile).
 - The daily job starts with the API unless `SCHEDULER_ENABLED=false`.
-- CI runs the checks on every pull request and on pushes to `main` and `develop`; the backend tests use a PostgreSQL service container (ADR-005).
-- Runtime configuration is read from `backend/.env` (template: `backend/.env.example` with `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRE_MINUTES`, `TZ=Europe/Istanbul`).
+- CI runs the five jobs on every pull request and on pushes to `main` and `develop`. The backend tests and the end-to-end tests use a PostgreSQL service container (ADR-005); `sonarcloud` runs after `backend-test` and `mobile-lint` and uses their coverage reports.
 
 ## Related documents
 - Decision records: [ADR-001](../adr/ADR-001-moduler-monolit.md), [ADR-002](../adr/ADR-002-hatirlatma-uretimi.md), [ADR-003](../adr/ADR-003-para-ve-tarih.md), [ADR-004](../adr/ADR-004-teknoloji-secimi.md)
