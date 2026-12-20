@@ -2,7 +2,7 @@
 
 **Project:** Subscription Reminder Mobile Application
 **Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner and Requirements Engineer
-**Version / date:** 2.3 · 11 December 2026 · Sprint 2 baseline, *Status* column updated for Sprint 3 (version 2.0 of 17 November 2026 superseded version 1.0 of 31 October 2026)
+**Version / date:** 2.4 · 15 December 2026 (release plan dates corrected to the schedule: Sprint 3 ends 14 Dec, Final 8 to 27 Dec) · Sprint 2 baseline, *Status* column updated for Sprint 3 (version 2.0 of 17 November 2026 superseded version 1.0 of 31 October 2026)
 **Source of truth for live state:** GitHub issues and the milestones `Sprint-1`, `Sprint-2`, `Sprint-3`. This file is the refined baseline of Sprint 2; the *Status* column is updated at every sprint planning and review.
 
 Related documents: [SRS](03-requirements.md) · [Non-functional requirements](07-nonfunctional-requirements.md) · [User flows and prototype specification](08-user-flows-and-prototype-spec.md) · [Decision log](decision-log.md)
@@ -23,8 +23,8 @@ Related documents: [SRS](03-requirements.md) · [Non-functional requirements](07
 |---|---|---|---|
 | Sprint 1 (done) | 22 Oct – 5 Nov 2026 | Foundation | Proposal, vision, OpenAPI draft, roles, Git-Flow, initial backlog; tasks T-01 to T-04, T-06 |
 | **Sprint 2** | 6 Nov – 24 Nov 2026 (submission deadline 24 Nov, set by the instructor) | Specification and design | SRS, NFRs, refined backlog, Figma prototypes and user flows, C4 and UML, Android skeleton (T-05) |
-| Sprint 3 | 27 Nov – 17 Dec 2026 | First working MVP | Stories US-01 to US-09 and US-11 with CI and at least 50% coverage |
-| Final | 18 – 31 Dec 2026 | Live product | Docker one-command start, integration and end-to-end tests, SonarQube, demonstration |
+| Sprint 3 | 27 Nov – 14 Dec 2026 | First working MVP | Stories US-01 to US-09 and US-11 with CI and at least 50% coverage |
+| Final | 8 – 27 Dec 2026 | Live product | Docker one-command start, integration and end-to-end tests, SonarQube, demonstration |
 
 ### Sprint 3 outcome (11 December 2026)
 

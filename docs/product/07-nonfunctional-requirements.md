@@ -3,7 +3,7 @@
 **Project:** Subscription Reminder Mobile Application
 **Course:** BM 321 / SENG 321 · Software Engineering Project · Sprint 2 · Team 11
 **Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner and Requirements Engineer
-**Version / date:** 1.1 · 11 December 2026 (Sprint 3 results added in section 6.3; version 1.0 of 17 November 2026)
+**Version / date:** 1.2 · 17 December 2026 (final-stage results added in section 6.4; version 1.1 of 11 December 2026: Sprint 3 results added in section 6.3; version 1.0 of 17 November 2026)
 **Applies decisions:** D-26 and D-27 in [decision-log.md](decision-log.md); replaces the eight short NFRs of the Requirements Specification version 1.0 (mapping in section 7)
 **Status:** Targets proposed by the Product Owner; to be acknowledged by the Architect, QA and DevOps in the pull request review (decision D-27)
 
@@ -182,6 +182,22 @@ The measures below are read at the points named in the last column. A value outs
 | NFR-U2 | Mean SUS ≥ 68, at least 5 participants | Met: mean 91.0, 5 of 5 at 68 or above | [sus-survey-sprint-3.md](../qa/sus-survey-sprint-3.md) |
 | NFR-U3 | Touch targets ≥ 48 dp, contrast ≥ 4.5 : 1 | Touch targets and contrast met (code review); the renewal date emphasis on the card was added afterwards (task F-08, PR #135, 11 December 2026); the 130% system font size check was not done | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) section 4 |
 | NFR-U4 | Understands that removal does not cancel the real subscription, ≥ 4 of 5 | Met: 5 of 5 | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) |
+
+### 6.4 Results of the final stage (15 December 2026)
+
+Status of the requirements that are checked in the final stage (section 6.1). "No evidence yet" means that no record exists in the repository; it is not a pass.
+
+| Requirement | Target | Result | Evidence | Status |
+|---|---|---|---|---|
+| NFR-P1 | p95 ≤ 300 ms (≤ 800 ms for registration and login); error rate ≤ 0.5% | k6, 20 virtual users, 5 minutes, 1,000 users and 20,000 subscriptions: all seven p95 targets passed, 0% failed requests (second run, 10 Dec 2026; the first run missed the registration target, 1,193 ms) | [final-integration-e2e-load-test-report.md](../qa/final-integration-e2e-load-test-report.md) | Met |
+| NFR-M1 | Coverage ≥ 50% | Backend 97% (311 tests passed); mobile 70.2% (185 tests passed); `develop` at `f9ebd70` | [integration-test-report.md](../qa/integration-test-report.md) | Met |
+| NFR-M4 | SonarQube gate: 0 blocker and 0 critical; duplication ≤ 3%; maintainability A; debt ratio ≤ 5% | SonarCloud gate passed on `develop` (12 Dec 2026): 0 security, 0 reliability and 0 maintainability issues (ratings A), duplication 1.0%, 1 accepted issue (documented). A maintainability rating of A means a technical-debt ratio of at most 5%; the exact value is on the SonarCloud panel. | [teknik-borc-raporu.md](../architecture/teknik-borc-raporu.md) section 3 | Met (maintainability rating A means a debt ratio of at most 5%; the exact value is on the SonarCloud panel) |
+| NFR-D1 | One command start, `GET /health` within 120 s, repeated on 2 machines | First machine (Windows 11, Docker Desktop): healthy in 12.4 s. Second machine (clean Ubuntu Linux, GitHub Actions `ubuntu-latest`): verified, see the Machine 2 Validation section (PR #150). | [clean-install-and-apk.md](../devops/clean-install-and-apk.md), section "Machine 2 Validation (Clean Ubuntu Linux, GitHub Actions ubuntu-latest)" | Met |
+| NFR-P3 | Daily job over 10,000 active subscriptions in ≤ 60 s | Real daily job on PostgreSQL 16 with 10,000 active subscriptions: 16.5 s, 10,000 reminders generated and sent, 0 failures; ten runs over 1,000 subscriptions produced the same reminders (15 Dec 2026, one local run) | [load-test-report.md](../qa/load-test-report.md#nfr-p3-daily-job) | Met |
+| NFR-R4 | After `docker compose restart`, `GET /health` is `200` within 60 s and no data is lost (3 repetitions) | 3 of 3 restarts passed on GitHub Actions `ubuntu-latest` (19 Dec 2026): `GET /health` returned `200`, the earlier JWT stayed valid, login worked, no data was lost. The whole run (build, start, data setup, 3 restarts) took 51 s; the per-restart seconds are in the CI summary (PR #151). | [nfr-r4-restart-recovery.md](../devops/nfr-r4-restart-recovery.md) section 3 | Met |
+| NFR-U1, U2, U3, U4 | see section 6.3 | Results of the Sprint 3 tests (usability test and SUS questionnaire) | section 6.3 | See 6.3 (NFR-U3 partly: 130% font check not done) |
+
+The other requirements keep the Sprint 3 evidence of the [acceptance results](../qa/acceptance-test-results-sprint-3.md) and the test report. NFR-S6 (HTTPS in a deployed demonstration, *Could*) has no evidence; the demonstration runs locally.
 
 ## 7. Mapping from the eight NFRs of version 1.0
 
