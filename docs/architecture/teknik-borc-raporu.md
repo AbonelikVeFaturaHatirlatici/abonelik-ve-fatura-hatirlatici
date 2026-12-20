@@ -8,7 +8,7 @@ Bu rapor, kodun mevcut hâlinden çıkarılmış ve her kalemi dosya ve satır n
 
 ## 1. Özet
 
-**12 Aralık güncellemesi.** 16 kalemin 6'sı giderildi (TB-01, TB-02, TB-04, TB-10, TB-11, TB-15), 1'i kısmen giderildi (TB-07), 9'u açık (yeni eklenen TB-16 dahil). Açıkların 5'i teslim sonrasına bilinçli olarak bırakıldı (TB-09, TB-12, TB-13, TB-14, TB-16). Dört yüksek öncelikli kalemden üçü (TB-01, TB-02, TB-04) kapandı; açık kalan tek yüksek öncelikli kalem TB-03 (zamanlayıcı testi). Backend testleri 294'ten 306'ya (%94 → %95), mobil testler 153'ten 185'e (%69 → %70) çıktı. SonarCloud CI'a bağlandı; `develop` üzerinde kalite kapısı geçti, güvenlik, güvenilirlik ve bakım kolaylığında 0 sorun ve A notu, kapsam %79,5 (bölüm 3). Kalan açık kalemler aşağıdaki tabloda ve bölüm 5'te.
+**20 Aralık güncellemesi.** 16 kalemin 8'i giderildi (TB-01, TB-02, TB-03, TB-04, TB-08, TB-10, TB-11, TB-15), 1'i kısmen giderildi (TB-07), 7'si açık (yeni eklenen TB-16 dahil). Açıkların 5'i teslim sonrasına bilinçli olarak bırakıldı (TB-09, TB-12, TB-13, TB-14, TB-16). Dört yüksek öncelikli kalemin dördü de (TB-01, TB-02, TB-03, TB-04) kapandı. Backend testleri 294'ten 311'e (%94 → %97), mobil testler 153'ten 185'e (%69 → %70) çıktı. SonarCloud CI'a bağlandı; `develop` üzerinde 12 Aralık'ta (#149 öncesi) kalite kapısı geçti, güvenlik, güvenilirlik ve bakım kolaylığında 0 sorun ve A notu, kapsam %79,5 (bölüm 3). Kalan açık kalemler aşağıdaki tabloda ve bölüm 5'te.
 
 **8 Aralık özeti (ilk sürüm).** Sprint 3 sonunda sistem çalışıyor: 34 kabul senaryosunun 34'ü geçti, backend 294 test ve %94 satır kapsamıyla, mobil 153 test ve %69 kapsamla ilerliyor. `ruff check .` temiz, kaynak kodda `TODO`/`FIXME` yok. Kalan borç ağırlıklı olarak **teslimden önce kapatılabilecek küçük altyapı işleri** ve **test kapsamındaki dağılım sorunları** olarak toplanıyor.
 
@@ -16,12 +16,12 @@ Bu rapor, kodun mevcut hâlinden çıkarılmış ve her kalemi dosya ve satır n
 |---|---|---|---|---|---|---|
 | TB-01 | Docker imajı geliştirme modunda çalışıyor (`--reload`, bind mount, root) | Altyapı | Yüksek | S | F-01 | Giderildi (#129) |
 | TB-02 | `JWT_SECRET` için bilinen varsayılan değer | Güvenlik | Yüksek | S | F-01 | Giderildi (#129) |
-| TB-03 | Zamanlayıcı bağlantısı testsiz | Güvenilirlik | Yüksek | S | F-05 | Açık |
+| TB-03 | Zamanlayıcı bağlantısı testsiz | Güvenilirlik | Yüksek | S | F-05 | Giderildi (#149) |
 | TB-04 | Backend bağımlılıkları sabitlenmemiş, test araçları üretim imajında | Bağımlılık | Yüksek | S | F-03 | Giderildi (#131) |
 | TB-05 | `created_at.date()` veritabanı oturum saat dilimine bağlı | Doğruluk | Orta | XS | – | Açık |
 | TB-06 | Mobilde 10 dosya (5 ekran dahil) %0 kapsamlı | Test | Orta | M | F-05, F-06 | Açık |
-| TB-07 | CI: SonarCloud, E2E, Docker derlemesi ve sözleşme kontrolü yok | CI | Orta | M | F-02, F-05 | Kısmen (#128, #130, #127) |
-| TB-08 | Eşzamanlılık yolları (kayıt ve ekleme yarışı) testsiz | Test | Orta | S | F-06 | Açık |
+| TB-07 | CI: SonarCloud, E2E, Docker derlemesi ve sözleşme kontrolü yok | CI | Orta | M | F-02, F-05 | Kısmen (#128, #130, #127, #149) |
+| TB-08 | Eşzamanlılık yolları (kayıt ve ekleme yarışı) testsiz | Test | Orta | S | F-06 | Giderildi (#149) |
 | TB-09 | Giriş denemesi sınırı yok, token iptali/yenilemesi yok | Güvenlik | Orta | M | – | Açık (teslim sonrası) |
 | TB-10 | CI'daki "varsa / henüz yok" korumaları hataları gizleyebilir | CI | Düşük | XS | F-02 | Giderildi (#131) |
 | TB-11 | Mobil: `jest` paketleri `dependencies` içinde | Bağımlılık | Düşük | XS | F-07 | Giderildi (#136) |
@@ -40,12 +40,14 @@ Bu rapor, kodun mevcut hâlinden çıkarılmış ve her kalemi dosya ve satır n
 | TB-01 | Root olmayan kullanıcı, sağlık denetimi; `--reload` ve bind mount yalnızca `docker-compose.dev.yml` içinde | [#129](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/129) |
 | TB-02 | `JWT_SECRET` zorunlu, yer tutucu reddedilir; `.env` yoksa kalıcı anahtar otomatik üretilir | [#129](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/129) |
 | TB-04 | Bağımlılıklar sabitlendi, test araçları `requirements-dev.txt` içine taşındı | [#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131) |
+| TB-03 | Zamanlayıcı kurulumu ve yaşam döngüsü için testler (`test_scheduler.py`, 3 test); `scheduler.py` %100 | [#149](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/149) |
+| TB-08 | Eşzamanlı kayıt ve eşzamanlı abonelik ekleme testleri (`test_concurrency.py`, 2 test); `db_errors.py` %100 | [#149](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/149) |
 | TB-10 | `ci.yml` içindeki "varsa / henüz yok" korumaları kaldırıldı | [#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131) |
 | TB-15 | `CODEOWNERS` mobil test yolları düzeltildi | [#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131) |
 | TB-11 | `jest` paketleri `devDependencies` içine taşındı | [#136](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/136) |
-| TB-07 (kısmen) | SonarCloud ve E2E işi eklendi; docker build ve `generate:api:check` hâlâ yok | [#128](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/128), [#130](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/130), [#127](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/127) |
+| TB-07 (kısmen) | SonarCloud ve E2E işi eklendi; `api-e2e` artık `docker compose up --build --wait` ile imajı derliyor (#149). `generate:api:check` hâlâ yok | [#128](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/128), [#130](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/130), [#127](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/127), [#149](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/149) |
 
-TB-03 (zamanlayıcı bağlantısı testsiz, `scheduler.py` %63) ve TB-08 (eşzamanlılık testleri) açıktır: `develop` `b0144e1` üzerinde bu kalemlere ait test ve kapsam artışı yoktur.
+TB-03 (zamanlayıcı bağlantısı testsiz) ve TB-08 (eşzamanlılık testleri) #149 ile giderildi: `develop` `f9ebd70` üzerinde 311 backend testi geçti, backend satır kapsamı %97, `scheduler.py` %100 ([integration-test-report.md](../qa/integration-test-report.md)). Bölüm 2'deki ölçümler 12 Aralık (`b0144e1`) durumunu gösterir; kalemlerin ayrıntılarındaki "Kanıt" satırları o günkü tespiti korur.
 
 ## 2. Ölçülen durum
 
@@ -95,7 +97,7 @@ SonarCloud 10 Aralık'ta CI'a bağlandı. Aşağıdaki son durum `develop` dalı
 
 **Kabul edilen sorun (Accepted issues: 1).** Kural `typescript:S5332` ("Using http protocol is insecure"), dosya `mobile/src/config/env.ts` satır 14, eski adıyla güvenlik noktası (hotspot). Sonar'da 11 Aralık'ta "Won't fix" olarak kabul edildi. Satırdaki değer `DEFAULT_API_BASE_URL = 'http://10.0.2.2:8000'`: Android emülatöründen geliştirme makinesindeki yerel backend'e erişim adresi. Bu adres yalnızca emülatörün kendi makineye açılan iç ağında geçerlidir, gerçek bir ağa çıkmaz ve açık metin trafiği dışarıdan izlenemez. Bilerek düzeltilmedi, çünkü `https` yapılırsa yerel geliştirmede sertifika gerekir ve emülatör bağlantısı kopar. Gerçek ortamda adres `EXPO_PUBLIC_API_BASE_URL` ile derleme sırasında verilir; bu değişken `https` adresi alabilir. Risk düşük (Sonar'da önem: MINOR, etki: LOW).
 
-**Sonar %79,5 ile CI'daki %95 neden farklı.** İki sayı farklı şeyleri ölçüyor. CI'daki %95 yalnızca backend'in satır kapsamıdır (`pytest --cov`, 794/840 satır, %94,5). SonarCloud ise backend ve mobili birlikte ölçer ve tek bir yüzde verir. Mobil satır kapsamı %70,2'dir (494/704 satır), kapsamı düşük olan ekran dosyaları (TB-06) toplamı aşağı çeker. Aynı satır verilerinin birleşik oranı yaklaşık %83,4'tür ((794+494)/(840+704)). Sonar'ın gösterdiği %79,5, bu basit birleşimden yaklaşık 4 puan düşüktür; fark Sonar'ın "kapsanacak satır" sayımının `coverage.py` ve Jest'ten farklı olmasından geliyor olabilir, bu raporda kesin nedeni doğrulanmadı. Backend için kapsam eşiği CI'da %50 olarak sürer.
+**Sonar %79,5 ile CI'daki %95 neden farklı.** İki sayı farklı şeyleri ölçüyor. CI'daki %95 yalnızca backend'in satır kapsamıdır (`pytest --cov`, 794/840 satır, %94,5). SonarCloud ise backend ve mobili birlikte ölçer ve tek bir yüzde verir. Mobil satır kapsamı %70,2'dir (494/704 satır), kapsamı düşük olan ekran dosyaları (TB-06) toplamı aşağı çeker. Aynı satır verilerinin birleşik oranı yaklaşık %83,4'tür ((794+494)/(840+704)). Sonar'ın gösterdiği %79,5, bu basit birleşimden yaklaşık 4 puan düşüktür; fark Sonar'ın "kapsanacak satır" sayımının `coverage.py` ve Jest'ten farklı olmasından geliyor olabilir, bu raporda kesin nedeni doğrulanmadı. Backend için kapsam eşiği CI'da %50 olarak sürer. 20 Aralık notu: #149 sonrası backend satır kapsamı %97'dir (817/840 satır); Sonar'ın bu değişiklik sonrası yeni değeri bu bölüme henüz işlenmedi.
 
 **Sınırlar.** SonarCloud takım deneme sürümünde çalışıyor; deneme süresi bittikten sonra plan sınırları ayrıca kontrol edilmelidir. `sonarcloud` işi şu an CI'da çalışır ama PR'ları engelleyen zorunlu bir kontrol olarak tanımlanıp tanımlanmadığı depo ayarlarından doğrulanmalıdır.
 
@@ -116,7 +118,7 @@ SonarCloud 10 Aralık'ta CI'a bağlandı. Aşağıdaki son durum `develop` dalı
 - **Öneri:** Başlangıçta varsayılan değer algılanırsa uygulamayı açık bir hata mesajıyla durdur ya da `.env.example`'daki değeri boş bırakıp `README`'ye "bir değer üret" komutu ekle (ör. `openssl rand -hex 32`). Aynı değişikliğe bir test eklenmeli.
 
 ### TB-03 · Zamanlayıcı bağlantısı testsiz
-- **Durum (12 Aralık): açık.** `scheduler.py` %63 ve `main.py` %86, değişmedi.
+- **Durum (20 Aralık): giderildi (#149).** `test_scheduler.py` üç test ekledi: günlük işin tetikleyici ayarları ve hata sonrası toparlanma, `SCHEDULER_ENABLED=true` ile yaşam döngüsü, bayrak kapalıyken zamanlayıcının başlamaması. `scheduler.py` kapsamı %63'ten %100'e çıktı. Aşağıdaki kanıt ve etki, 12 Aralık'taki tespiti anlatır.
 - **Kanıt:** Kapsam raporunda `backend/app/infra/scheduler.py` %63 (satır 32-35 ve 39-53 çalışmıyor), `backend/app/main.py` %86 (lifespan satırları 27-30 ve 38-39 çalışmıyor).
 - **Etki:** İş mantığı (`reminder_job.py`, %97) iyi test edilmiş. Ama "her gün 09:00 Europe/Istanbul'da, tek örnek olarak, kaçırılan tetiklemeler birleştirilerek çalışır" kuralını uygulayan `CronTrigger` kurulumu ve uygulama açılışında zamanlayıcının başlaması hiç test edilmiyor. Saat, saat dilimi veya `SCHEDULER_ENABLED` bayrağı yanlışlıkla değişirse hiçbir test kırmızı olmaz.
 - **Öneri:** `create_scheduler` için birim test (tetikleyici saat/dakika, saat dilimi, `max_instances=1`, `coalesce=True`, `misfire_grace_time`), `SCHEDULER_ENABLED=true` ile lifespan testi (başlat, durdur). Ayrıca iş elle tetiklenebilsin diye küçük bir komut satırı giriş noktası eklenebilir (README'deki `python -c` komutunu değiştirir).
@@ -134,19 +136,19 @@ SonarCloud 10 Aralık'ta CI'a bağlandı. Aşağıdaki son durum `develop` dalı
 - **Öneri:** Satırı `created_at.astimezone(APP_TZ).date()` yap ve bu durumu bir testle (UTC oturum, gece yarısından sonra eklenen abonelik) sabitle. Tek satırlık düzeltme; sözleşmeyi etkilemez.
 
 ### TB-06 · Mobilde 10 dosya %0 kapsamlı
-- **Durum (12 Aralık): açık.** Dokuz ekran/gezinme dosyası hâlâ %0 (`AddSubscriptionScreen`, `RemindersScreen`, `SubscriptionDetailScreen`, `SubscriptionsScreen`, `MainTabs`, `RootNavigator`, `BottomNav`, `OverflowMenu`, `ScreenHeader`, `SnackbarContext`); `StateViews` %42,85. Yeni `backend-e2e.ts` (14 senaryo, #127) akışı API düzeyinde korur, ekranları değil. `SubscriptionCard` testleri F-08 ile genişledi.
+- **Durum (12 Aralık): açık.** Dokuz ekran/gezinme dosyası hâlâ %0 (`AddSubscriptionScreen`, `RemindersScreen`, `SubscriptionDetailScreen`, `SubscriptionsScreen`, `MainTabs`, `RootNavigator`, `BottomNav`, `OverflowMenu`, `ScreenHeader`, `SnackbarContext`); `StateViews` %42,85. Yeni `backend-e2e.ts` (14 senaryo, #127; #149 ile 15) akışı API düzeyinde korur, ekranları değil. `SubscriptionCard` testleri F-08 ile genişledi.
 - **Kanıt:** Jest kapsam raporunda `AddSubscriptionScreen.tsx`, `RemindersScreen.tsx`, `SubscriptionDetailScreen.tsx`, `SubscriptionsScreen.tsx`, `MainTabs.tsx`, `RootNavigator.tsx`, `BottomNav.tsx`, `OverflowMenu.tsx`, `ScreenHeader.tsx` ve `SnackbarContext.tsx` %0. `StateViews.tsx` %42,85. Yalnızca `AuthScreen.tsx` ekran düzeyinde test edilmiş.
 - **Etki:** Toplam %69'luk kapsam, saf yardımcı kodların (doğrulama, biçimlendirme, `mockApi`) yüksek kapsamı sayesinde yüksek görünüyor. Kullanıcıya görünen ekranlar (ekleme, detay, hatırlatma listesi, iptal) otomatik testle korunmuyor; bu davranışlar yalnızca 2 Aralık'taki elle cihaz kontrolleriyle doğrulandı (#103). CI eşiği (%50) bu eksikliği yakalamıyor.
 - **Öneri:** Testing Library ile `mockApi` üzerinden dört ekran testi (listeleme boş/dolu, ekleme doğrulama hataları, iptal onay penceresi, hatırlatma sırası). Bu işler F-05 (E2E) ve F-06 (test raporları) ile örtüşür; E2E tüm akışı, bu testler ekranları hızlıca korur.
 
 ### TB-07 · CI'da SonarCloud, E2E, Docker derlemesi ve sözleşme kontrolü yok
-- **Durum (12 Aralık): kısmen giderildi.** SonarCloud (#128, #130) ve CI'da E2E işi `api-e2e` (#127) eklendi. Hâlâ yok: Docker imajı derlemesi ve `npm run generate:api:check` adımı.
+- **Durum (20 Aralık): kısmen giderildi.** SonarCloud (#128, #130) ve CI'da E2E işi `api-e2e` (#127) eklendi. #149 ile `api-e2e` işi API'yi `docker compose up --build --wait` ile derleyip çalıştırıyor; böylece bozuk bir `Dockerfile` CI'da yakalanıyor. Hâlâ yok: `npm run generate:api:check` adımı.
 - **Kanıt:** `sonar-project.properties` yok ve `.github/workflows/ci.yml` içinde `sonar` geçmiyor (F-02 bekliyor). CI'da E2E veya entegrasyon adımı yok (F-05). `ci.yml` içinde `docker` geçmiyor: Docker imajı CI'da derlenmiyor. `mobile/package.json` içindeki `generate:api:check` betiği (üretilen tiplerin sözleşmeyle uyumunu denetler) CI'da çağrılmıyor.
 - **Etki:** `Dockerfile` bozulursa veya `api/openapi.yaml` değişip `mobile/src/api/schema.d.ts` yeniden üretilmezse CI yeşil kalır, sorun yalnızca elle kurulumda ortaya çıkar. SonarCloud, planlanan bir görev olarak (F-02) henüz başlamadı.
 - **Öneri:** CI'ya `docker compose build` (veya `docker build backend`) adımı, `npm run generate:api:check` adımı ve F-02/F-05 kapsamında SonarCloud ve E2E işleri eklensin. `ci.yml` değişiklikleri CODEOWNERS gereği Architect onayı ister.
 
 ### TB-08 · Eşzamanlılık yolları testsiz
-- **Durum (12 Aralık): açık.** `auth.py` %84 ve `db_errors.py` %50, değişmedi.
+- **Durum (20 Aralık): giderildi (#149).** `test_concurrency.py` iki test ekledi: aynı e-postayla eşzamanlı iki kayıt ve eşzamanlı iki abonelik ekleme; her biri bir 201, bir 409 ve tek kayıt üretiyor. `db_errors.py` kapsamı %50'den %100'e çıktı. Aşağıdaki kanıt ve etki, 12 Aralık'taki tespiti anlatır.
 - **Kanıt:** `backend/app/services/auth.py:47-52` (aynı e-postayla eşzamanlı iki kayıt), `backend/app/services/subscriptions.py:110-115` (eşzamanlı iki ekleme), `backend/app/services/auth.py:67-68` (parola özetinin yeniden hesaplanması) ve `backend/app/infra/db_errors.py` (%50) kapsam dışı.
 - **Etki:** Bu dallar, veritabanı kısıtına güvenen yarış durumu korumalarıdır. Bozulursa ikinci istek 500 döner ya da çift kayıt oluşur, ama hiçbir test haber vermez.
 - **Öneri:** Aynı anda iki oturum açıp çakışan kaydı deneyen testler (veya `IntegrityError` taklidiyle `violated_constraint` yolu) ve eski parametreli bir özetle giriş yapıp yeniden hesaplamayı doğrulayan test.
@@ -209,11 +211,11 @@ Bunlar eksiklik değil, belgelenmiş kararlardır. Rapora yalnızca savunma sunu
 
 ## 6. Önerilen sıra
 
-12 Aralık durumu: 1. maddedeki kalemler (TB-01, TB-02, TB-04) ve 2. maddedeki TB-10, TB-11, TB-15 kapandı. Kalan iş TB-03 (zamanlayıcı kapsamı %63), TB-05, TB-06, TB-08 ve TB-07'nin eksik adımları (docker build, `generate:api:check`); zaman kalırsa bu sırayla ele alınır, aksi hâlde teslim sonrası listesinde kalır.
+12 Aralık durumu: 1. maddedeki kalemler (TB-01, TB-02, TB-04) ve 2. maddedeki TB-10, TB-11, TB-15 kapandı. TB-03 ve TB-08 20 Aralık'ta #149 ile kapandı. Kalan iş TB-05, TB-06 ve TB-07'nin eksik adımı (`generate:api:check`); zaman kalırsa bu sırayla ele alınır, aksi hâlde teslim sonrası listesinde kalır.
 
 1. **Hemen, küçük ve riskli (F-01 / F-03 ile birlikte, Ahmet ve Buğra):** TB-01, TB-02, TB-04. Final release'in "tek komutla Docker" ve "temiz makine" şartlarını doğrudan etkiliyorlar.
 2. **Bu hafta, ucuz düzeltmeler:** TB-05 (tek satır), TB-10, TB-11, TB-15. Her biri bir saatten kısa; sözleşmeye dokunmaz.
-3. **Test güvencesi (F-05 / F-06, Nadir ve Emre):** TB-03, TB-06, TB-08. Zamanlayıcı ve ekran testleri E2E'nin yakalamayacağı hataları hızlı koruyor.
+3. **Test güvencesi (F-05 / F-06, Nadir ve Emre):** TB-03 ve TB-08 kapandı (#149); TB-06 açık. Ekran testleri E2E'nin yakalamayacağı hataları hızlı korur.
 4. **CI genişletme (F-02, Ahmet):** TB-07, TB-10 aynı PR'da. SonarCloud bulgularıyla (F-07, Emre) çakışırsa önce Sonar çıktısına bakılır.
 5. **Teslim sonrası, ürün kararı gerekenler:** TB-09, TB-12, TB-13, TB-14.
 
