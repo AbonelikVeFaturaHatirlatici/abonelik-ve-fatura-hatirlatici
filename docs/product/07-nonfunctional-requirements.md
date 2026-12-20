@@ -180,7 +180,7 @@ The measures below are read at the points named in the last column. A value outs
 |---|---|---|---|
 | NFR-U1 | T2 ≤ 60 s without help, ≥ 4 of 5 | Met: 5 of 5 (28.81 s to 42.13 s, mean 32.5 s, no help) | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) |
 | NFR-U2 | Mean SUS ≥ 68, at least 5 participants | Met: mean 91.0, 5 of 5 at 68 or above | [sus-survey-sprint-3.md](../qa/sus-survey-sprint-3.md) |
-| NFR-U3 | Touch targets ≥ 48 dp, contrast ≥ 4.5 : 1 | Touch targets and contrast met (code review); the renewal date emphasis on the card was added afterwards (task F-08, PR #135, 11 December 2026); the 130% system font size check was not done | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) section 4 |
+| NFR-U3 | Touch targets ≥ 48 dp, contrast ≥ 4.5 : 1 | Touch targets and contrast met (code review); the renewal date emphasis on the card was added afterwards (task F-08, PR #135, 11 December 2026); the 130% system font size check was done on 20 December 2026 on an Honor 200 (Android 16) at the largest font size: readable, one date line wrap found and fixed (issue #154, PR #155; the exact scale factor was not recorded) | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) section 4 |
 | NFR-U4 | Understands that removal does not cancel the real subscription, ≥ 4 of 5 | Met: 5 of 5 | [usability-test-sprint-3.md](../qa/usability-test-sprint-3.md) |
 
 ### 6.4 Results of the final stage (15 December 2026)
@@ -195,7 +195,7 @@ Status of the requirements that are checked in the final stage (section 6.1). "N
 | NFR-D1 | One command start, `GET /health` within 120 s, repeated on 2 machines | First machine (Windows 11, Docker Desktop): healthy in 12.4 s. Second machine (clean Ubuntu Linux, GitHub Actions `ubuntu-latest`): verified, see the Machine 2 Validation section (PR #150). | [clean-install-and-apk.md](../devops/clean-install-and-apk.md), section "Machine 2 Validation (Clean Ubuntu Linux, GitHub Actions ubuntu-latest)" | Met |
 | NFR-P3 | Daily job over 10,000 active subscriptions in ≤ 60 s | Real daily job on PostgreSQL 16 with 10,000 active subscriptions: 16.5 s, 10,000 reminders generated and sent, 0 failures; ten runs over 1,000 subscriptions produced the same reminders (15 Dec 2026, one local run) | [load-test-report.md](../qa/load-test-report.md#nfr-p3-daily-job) | Met |
 | NFR-R4 | After `docker compose restart`, `GET /health` is `200` within 60 s and no data is lost (3 repetitions) | 3 of 3 restarts passed on GitHub Actions `ubuntu-latest` (19 Dec 2026): `GET /health` returned `200`, the earlier JWT stayed valid, login worked, no data was lost. The whole run (build, start, data setup, 3 restarts) took 51 s; the per-restart seconds are in the CI summary (PR #151). | [nfr-r4-restart-recovery.md](../devops/nfr-r4-restart-recovery.md) section 3 | Met |
-| NFR-U1, U2, U3, U4 | see section 6.3 | Results of the Sprint 3 tests (usability test and SUS questionnaire) | section 6.3 | See 6.3 (NFR-U3 partly: 130% font check not done) |
+| NFR-U1, U2, U3, U4 | see section 6.3 | Results of the Sprint 3 tests (usability test and SUS questionnaire) | section 6.3 | See 6.3 (all met) |
 
 The other requirements keep the Sprint 3 evidence of the [acceptance results](../qa/acceptance-test-results-sprint-3.md) and the test report. NFR-S6 (HTTPS in a deployed demonstration, *Could*) has no evidence; the demonstration runs locally.
 
