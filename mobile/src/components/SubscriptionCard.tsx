@@ -139,10 +139,15 @@ const styles = StyleSheet.create({
   badgeRow: {
     marginBottom: spacing.sm,
   },
-  renewal: {
+    renewal: {
     flexDirection: 'row',
+    // Dar ekranda veya büyük yazı boyutunda kalan gün etiketi alt satıra geçer;
+    // tarih asla bölünmez.
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: spacing.md,
+    rowGap: spacing.xs,
     backgroundColor: colors.primarySoft,
     borderRadius: radius.field,
     paddingVertical: spacing.sm,
@@ -150,8 +155,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   renewalDateColumn: {
-    flexShrink: 1,
-    marginRight: spacing.md,
+    flexShrink: 0,
   },
   renewalCaption: {
     ...typography.caption,
