@@ -138,3 +138,14 @@ describe('latestReminder', () => {
     expect(latestReminder([])).toBeNull();
   });
 });
+
+  it('dar ekranda tarih bölünmez, kalan gün etiketi alt satıra geçer', async () => {
+    await renderCard();
+
+    expect(styleOf(screen.getByLabelText(RENEWAL_LABEL))).toMatchObject({
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+    });
+    const dateColumn = screen.getByText('28.02.2026').parent;
+    expect(styleOf(dateColumn as { props: { style?: unknown } })).toMatchObject({ flexShrink: 0 });
+  });
