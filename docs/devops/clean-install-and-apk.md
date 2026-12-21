@@ -47,19 +47,20 @@ NFR-D1'deki "2 makinede tekrar" koşulu için ikinci makine doğrulaması, 1. ma
 
 ## 2. Demo Android APK Derlemesi
 
-İkili `.apk` dosyası (~57 MB) git reposuna doğrudan eklenmez (`mobile/.gitignore` içinde `/android` klasörü hariç tutulur). Demo APK'sı GitHub Release (`final` sürümü, F-04) eki ve ekip paylaşım bağlantısı üzerinden dağıtılır.
+İkili `.apk` dosyası (~76 MB) git reposuna doğrudan eklenmez (`mobile/.gitignore` içinde `/android` klasörü hariç tutulur). Demo APK'sı GitHub Release (`final` sürümü, F-04) eki ve ekip paylaşım bağlantısı üzerinden dağıtılır.
 
 ### Derleme Bilgileri
 
 | Alan | Değer |
 |---|---|
 | Dosya adı | `app-release.apk` |
+| Uygulama adı (`app_name`) | `Abonelik Hatırlatıcı` |
 | Uygulama paketi (`applicationId`) | `com.team11.abonelikhatirlatici` |
 | Sürüm | `1.0.0` (`versionCode: 1`) |
 | Derleme türü | Android `release` (ders demosu için `signingConfigs.debug` ile imzalı) |
-| Boyut | `59.827.728` bayt (~57,06 MB) |
-| Derleme tarihi | `09.12.2026 23:30 (UTC+3)` |
-| SHA-256 | `647F15FDCD169C9DA84FF974A66C8D5AADA7AB79DF355612EC0C9D5AC2B69E39` |
+| Boyut | `79.622.485` bayt (~75,93 MB) |
+| Derleme tarihi | `21.12.2026 22:40 (UTC+3)` |
+| SHA-256 | `A6C8C2E9DFEFE31741E88A6501AE5FCC9895416AE21B8D94EEB125CFD1E0B9C1` |
 | Varsayılan API adresi | `http://10.0.2.2:8000` (`EXPO_PUBLIC_USE_MOCK_API=false`) |
 | Yerel çıktı yolu | `mobile/android/app/build/outputs/apk/release/app-release.apk` |
 
