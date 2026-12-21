@@ -6,7 +6,7 @@
 | Course | SENG 321 Software Engineering · Team 11 |
 | Task reference | F-14, [Issue #124](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/124) |
 | Prepared by | Yeter Nesibe Sakar (`@ynessakar`), Scrum Master |
-| State of the repository | `develop` at `297829a` (20 December 2026, after PR #155) |
+| State of the repository | `develop` at `d262aca` (21 December 2026, after PR #157) |
 | Last updated | 21 December 2026 |
 
 This document lists what each member contributed from Sprint 1 to the final, with the pull requests as evidence, and fixes the order of the final demonstration and defense. The course asks that every member presents and explains their own contribution; section 3 gives each member a two-minute outline for that part.
@@ -23,7 +23,7 @@ The pull request counts in section 1 are all merged pull requests of each member
 | Yeter Nesibe Sakar | `@ynessakar` | Scrum Master | 7 | Sprint calendars, ceremonies, impediment log, submission files, task planning of every sprint and the final |
 | Yusuf Buğra Yaman | `@ybyaman` | Lead Architect and Tech Lead | 36 | Repository setup, OpenAPI contract, ADRs, C4 and UML diagrams, database schema, reminder rules, test fixtures, SonarCloud, technical debt report, defense presentation |
 | Nadir Efe Taşkıran | `@nadirtaskiran` | QA and Test Automation Engineer | 10 | Test plan and test cases, API tests, QA reports, end-to-end and load tests, final test report |
-| Ahmet Talha Akyol | `@AhmeTalhAkyol` | DevOps and CI/CD Engineer | 13, including the releases `sprint2` and `sprint3` to `main` | Docker, CI pipeline with PostgreSQL and coverage, Expo scaffold, production Docker mode, clean install and APK, releases |
+| Ahmet Talha Akyol | `@AhmeTalhAkyol` | DevOps and CI/CD Engineer | 14, including the releases `sprint2` and `sprint3` to `main` | Docker, CI pipeline with PostgreSQL and coverage, Expo scaffold, production Docker mode, clean install and APK, releases |
 | Emre Alay | `@Faldozn` | Implementation and Integration Engineer | 12 | Backend API, Android application (screens, typed API client, session handling), mobile tests, SonarCloud fixes, renewal date on the card |
 
 ---
@@ -63,7 +63,7 @@ The pull request counts in section 1 are all merged pull requests of each member
 - **Sprint 1.** Docker and database setup ([#29](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/29)); Sprint 1 documents ([#53](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/53)).
 - **Sprint 2.** Expo mobile scaffold and `mobile-lint` CI check ([#64](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/64)); release `sprint2` ([#72](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/72), [#73](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/73)).
 - **Sprint 3.** PostgreSQL service and coverage gate in CI ([#97](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/97)); end-to-end run instructions in the README ([#98](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/98)); release `sprint3` ([#108](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/108)).
-- **Final.** Production Docker mode: one `docker compose up` command, no `.env` needed, `JWT_SECRET` generated and kept in a volume, health checks ([#129](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/129)); pinned dependencies, CI hardening, clean-machine install and APK guide ([#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131)); release `final` (F-04). NFR-D1 second machine (clean Ubuntu) and NFR-R4 restart test, 3 of 3 passed ([#150](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/150), [#151](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/151)); README link to the Sprint 3 submission ([#152](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/152)). Tasks F-01, F-03, F-04.
+- **Final.** Production Docker mode: one `docker compose up` command, no `.env` needed, `JWT_SECRET` generated and kept in a volume, health checks ([#129](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/129)); pinned dependencies, CI hardening, clean-machine install and APK guide ([#131](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/131)); release `final` (F-04). NFR-D1 second machine (clean Ubuntu) and NFR-R4 restart test, 3 of 3 passed ([#150](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/150), [#151](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/151)); README link to the Sprint 3 submission ([#152](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/152)); Android app name and APK build record for the final release ([#157](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/157)). Tasks F-01, F-03, F-04.
 
 ### 2.6 Emre Alay, Implementation Engineer
 
