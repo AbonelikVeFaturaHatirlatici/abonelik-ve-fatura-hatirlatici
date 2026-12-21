@@ -6,7 +6,7 @@ Subscription Reminder is an Android mobile application (React Native + Expo, Typ
 - **Sprint 1 Submission:** [`docs/SPRINT-1-SUBMISSION.md`](docs/SPRINT-1-SUBMISSION.md)
 - **Sprint 2 Submission:** [`docs/SPRINT-2-SUBMISSION.md`](docs/SPRINT-2-SUBMISSION.md)
 - **Sprint 3 Submission:** [`docs/SPRINT-3-SUBMISSION.md`](docs/SPRINT-3-SUBMISSION.md)
-- **Final Submission:** `docs/FINAL-SUBMISSION.md` *(to be linked once F-15 merges)*
+- **Final Submission:** [`docs/FINAL-SUBMISSION.md`](docs/FINAL-SUBMISSION.md)
 - **Architecture & ADRs:** [`docs/architecture/`](docs/architecture/) · [`docs/adr/`](docs/adr/)
 - **Mobile Application Documentation:** [`mobile/README.md`](mobile/README.md)
 - **Clean-Machine Verification & Demo APK Notes (F-03 / NFR-D1):** [`docs/devops/clean-install-and-apk.md`](docs/devops/clean-install-and-apk.md)
@@ -172,7 +172,7 @@ uvicorn app.main:app --reload
 
 ## Automated Tests, Linting, and Coverage (CI Pipeline)
 
-All pull requests and pushes to `main` and `develop` run the GitHub Actions pipeline ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), enforcing at least **50% unit/API test coverage** on both backend and mobile.
+All pull requests and pushes to `main` and `develop` run the GitHub Actions pipeline ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) with five jobs: `openapi-lint`, `backend-test`, `mobile-lint`, `api-e2e` and `sonarcloud`. It enforces at least **50% unit/API test coverage** on both backend and mobile.
 
 ### 1. OpenAPI Contract Lint (Spectral)
 ```bash
@@ -197,3 +197,18 @@ npm run lint
 npm run typecheck
 npm run test:coverage
 ```
+
+### 4. API End-to-End Tests (Docker Compose)
+Starts the real API and PostgreSQL with Docker Compose and runs the end-to-end scenarios against them (report: [`docs/qa/e2e-test-report.md`](docs/qa/e2e-test-report.md)):
+
+```bash
+docker compose up --build --detach --wait
+cd mobile
+npm ci
+E2E_BASE_URL=http://127.0.0.1:8000 npm run test:e2e
+cd ..
+docker compose down --volumes
+```
+
+### 5. Static Analysis (SonarCloud)
+The `sonarcloud` job analyses backend and mobile on every pull request and on `develop` and checks the quality gate. Results and the technical debt list: [`docs/architecture/teknik-borc-raporu.md`](docs/architecture/teknik-borc-raporu.md). Test, end-to-end and load test results of the final phase: [`docs/qa/final-integration-e2e-load-test-report.md`](docs/qa/final-integration-e2e-load-test-report.md).
