@@ -17,7 +17,7 @@
 | [decision-log.md](decision-log.md) | Product decisions D-01 to D-27 |
 | [../../api/openapi.yaml](../../api/openapi.yaml) | API contract (owned by the Lead Architect) |
 | [../architecture/db-semasi.md](../architecture/db-semasi.md) | Database schema (owned by the Lead Architect) |
-| [../adr/](../adr/) | Architecture decision records ADR-001 to ADR-004 |
+| [../adr/](../adr/) | Architecture decision records ADR-001 to ADR-006 |
 | [../qa/test-plan.md](../qa/test-plan.md) | QA test plan and scenarios (`QA-*` identifiers) |
 
 ---
@@ -232,7 +232,7 @@ flowchart LR
 | Item | Description |
 |---|---|
 | Actor / trigger | The scheduler, every day at 09:00 Europe/Istanbul. |
-| Main flow | 1. The job takes today's date. 2. For every **active** subscription it calculates the next renewal date. 3. For the 3-day and the 1-day threshold it checks whether `remindOn ≤ today` and `remindOn ≥` the day the subscription was added, and whether the renewal day has not arrived. 4. For each due threshold without an existing record it creates a reminder with status `sent_mock`. 5. It logs the number of reminders created. |
+| Main flow | 1. The job takes today's date. 2. For every **active** subscription it calculates the next renewal date. 3. For the 3-day and the 1-day threshold it checks whether `remindOn ≤ today` and `remindOn ≥` the day the subscription was added, and whether the renewal day has not arrived. 4. For each due threshold without an existing record it creates a reminder with status `created`, then sends it through the mock notifier and marks it `sent_mock`. 5. It logs the number of reminders created. |
 | Alternative flows | **A1** The job did not run on an earlier day: the next run makes up the missed reminder while the renewal day has not arrived (catch-up). **A2** The job runs twice on the same day: the database unique constraint prevents duplicates. **A3** The subscription is cancelled: it is skipped. |
 | Postcondition | At most one reminder exists per (subscription, renewal date, daysBefore). |
 | Business rules | BR-02, BR-04, BR-05, BR-06, BR-12 |

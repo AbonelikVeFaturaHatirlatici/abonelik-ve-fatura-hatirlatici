@@ -1,7 +1,7 @@
 # QA Test Senaryoları
 
 **İlgili plan:** [QA Test Planı](test-plan.md)  
-**Durum:** Final kabul kaydı 306 başarılı backend testi ve %95 satır kapsamı bildiriyor. 30 Kasım koşusundaki 254 test ve %88,48 kapsam tarihsel kanıttır. Ayrıntılar [backend test raporunda](backend-test-report-sprint-3.md) ve [final entegrasyon raporunda](integration-test-report.md) yer alır.
+**Durum:** Final kabul kaydı (11 Aralık) 306 başarılı backend testi ve %95 satır kapsamı bildiriyor; sonraki entegrasyon koşusu (#149) 311 test ve %97 kapsam bildiriyor. 30 Kasım koşusundaki 254 test ve %88,48 kapsam tarihsel kanıttır. Ayrıntılar [backend test raporunda](backend-test-report-sprint-3.md) ve [final entegrasyon raporunda](integration-test-report.md) yer alır.
 **Kaynak:** Teknik belge v4, `api/openapi.yaml`, US-01–US-10 issue'ları ve ders proje yönergesi
 
 Bu senaryolar, mevcut proje kuralları ve Architect/PO kararlarına göre hazırlanmıştır. Beklenen sonuçlar uygulama ve onaylı `api/openapi.yaml` ile doğrulanmadan kesin kabul kriteri sayılmaz. Kalan sözleşme uyumu ve uygulama doğrulamaları belgenin son bölümlerindedir. Bir test başarısız olursa gerçek sonuç, build/commit bilgisi ve kanıt ilgili issue/PR'a eklenmelidir.

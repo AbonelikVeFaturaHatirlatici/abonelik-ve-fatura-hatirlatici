@@ -157,13 +157,14 @@ With the Docker backend (`http://localhost:8000`) and the Android app running:
 
 ## Local Backend Development (Without Docker, Optional)
 
-If you prefer to run the FastAPI server directly with Python on your host machine (requires a local PostgreSQL 16 instance):
+If you prefer to run the FastAPI server directly with Python on your host machine (requires a local PostgreSQL 16 instance). The commands are for Linux / macOS; on Windows, activate with `.venv\Scripts\activate` and set the variables of `.env` with `$env:NAME = "value"` (PowerShell):
 
 ```bash
 cd backend
 python3 -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env   # then set JWT_SECRET (at least 32 characters): openssl rand -hex 32
+set -a; . ./.env; set +a   # the app reads environment variables, not the .env file itself
 alembic upgrade head
 uvicorn app.main:app --reload
 ```

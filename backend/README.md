@@ -23,14 +23,16 @@ Doğrulama: `http://localhost:8000/health` -> `{"status": "ok"}` (HTTP 200)
 
 Durdurma:
 - `docker compose down` (veritabanı verilerini korur)
-- `docker compose down -v` (DİKKAT: veritabanı volume'unu tamamen siler)
+- `docker compose down -v` (DİKKAT: veritabanı ve `api_secrets` volume'larını siler; veriler ve üretilmiş JWT anahtarı kaybolur)
 
 ## Yerelde Çalıştırma (Python ile)
 ```bash
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # değerleri doldur
+cp .env.example .env        # JWT_SECRET'ı doldur (en az 32 karakter): openssl rand -hex 32
+set -a; . ./.env; set +a    # uygulama .env dosyasını kendisi okumaz, ortam değişkeni bekler
+alembic upgrade head
 uvicorn app.main:app --reload
 ```
 

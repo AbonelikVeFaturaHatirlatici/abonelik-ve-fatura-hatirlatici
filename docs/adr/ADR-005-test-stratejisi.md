@@ -27,3 +27,6 @@ Sistemin kurallarının önemli bir kısmı veritabanında durur: kısmi benzers
 - Tam backend paketi (Sprint 3 sonunda 294 test) yaklaşık yarım dakikada çalışır.
 - Gerçek veritabanıyla yazılan test gerçek bir hatayı yakaladı: `GET /reminders` sözleşmedeki `remindOn` azalan sırada değil, oluşturulma sırasında dönüyordu (AT-28, düzeltme #96).
 - Bilinen boşluklar: zamanlayıcının kurulum kodu (`scheduler.py`) ve uygulama açılış akışı (`main.py` lifespan) henüz doğrudan test edilmiyor; mobilde yalnızca giriş ekranı ekran düzeyinde test edilmiş, diğer ekranlar elle doğrulandı.
+
+## Revizyon notu
+- 22.12.2026: Yukarıdaki sayılar ve boşluklar Sprint 3 sonunu anlatır. Sonrasında zamanlayıcı kurulumu ve uygulama açılış akışı için testler eklendi (`backend/tests/test_scheduler.py`, #149) ve CI'a uçtan uca testleri Docker Compose ile çalıştıran `api-e2e` işi girdi (#127, #149). Güncel backend paketi 311 testtir. Mobil ekran testleri boşluğu sürüyor (TB-06). Karar değişmedi.

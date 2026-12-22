@@ -25,7 +25,7 @@ Docker kurulu temiz bir makinede yalnızca [`README.md`](../../README.md) adıml
 | 2 | `.env` olmadan güvenli anahtar üretimi | `backend/docker-entrypoint.sh` | `api_secrets` volume altında `/var/lib/abonelik/jwt_secret` (`0600`) otomatik üretildi | Kod değişikliği veya `.env` gerekmeden güvenli başlatma | **Geçti** |
 | 3 | Otomatik veritabanı göçü | Konteyner başlangıcı (`alembic upgrade head`) | Tüm şema göçleri hata vermeden uygulandı | Otomatik migration | **Geçti** |
 | 4 | Sağlık ucu doğrulaması | `GET http://localhost:8000/health` | `200 OK` — `{"status":"ok"}` | `200 OK` | **Geçti** |
-| 5 | Manuel hatırlatma işi doğrulaması (`README.md` Part 2, Adım 4) | `docker compose exec api python -c "from app.services.reminder_job import run_daily_reminder_job; from app.infra.notifier import MockNotifier; print(run_daily_reminder_job(MockNotifier()))"` | `generated=1, sent=1, failed=0` | Hata olmadan çalışma | **Geçti** |
+| 5 | Manuel hatırlatma işi doğrulaması (`README.md` Part 2, 5. bölüm, 3. adım) | `docker compose exec api python -c "from app.services.reminder_job import run_daily_reminder_job; from app.infra.notifier import MockNotifier; print(run_daily_reminder_job(MockNotifier()))"` | `generated=1, sent=1, failed=0` | Hata olmadan çalışma | **Geçti** |
 | 6 | `.env.example` uyumu | `backend/.env.example` incelemesi | `JWT_SECRET=` boş şablon; kopyalansa bile entrypoint otomatik anahtar üretir | Placeholder çakışması olmaması | **Geçti** |
 
 ### Doğrulama Sırasında Bulunan ve Giderilen Bulgu

@@ -1,6 +1,6 @@
 # Demo Script for the Final Demonstration (F-13)
 
-**Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner · **Status:** final text of 15 December 2026 (numbers from `develop` at `fc5dc72`, after F-07 and F-08); the presenter order is set in the contribution summary (F-14)
+**Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner · **Status:** final text of 15 December 2026, test numbers updated on 22 December 2026 (backend and end-to-end: `develop` at `f9ebd70`; mobile: after PR #155); the presenter order is set in the contribution summary (F-14)
 **Related:** [acceptance test results](acceptance-test-results-sprint-3.md) · [README](../../README.md) · [clean install and APK](../devops/clean-install-and-apk.md)
 
 Length: about 12 minutes of demonstration. Suggested presenters are proposals; the Scrum Master fixes the final order in the contribution summary (F-14).
@@ -30,7 +30,7 @@ Length: about 12 minutes of demonstration. Suggested presenters are proposals; t
 | 8 | Reminders (US-08, US-09) | In the terminal run the reminder job (see section 3), then open the **Hatırlatmalar** tab | "Reminders are created by a daily job at 09:00. For the demo we start it by hand." | DevOps and Implementation |
 | 9 | Remove from tracking (US-05) | Remove Netflix, read the dialog "Servisteki gerçek aboneliğiniz iptal edilmez", confirm | "Removing does not cancel the real subscription. Old reminders stay, no new ones are created." | PO |
 | 10 | End the session (US-11) | Log out | "The token is deleted from the phone." | Implementation |
-| 11 | Quality evidence | Open the CI run, the coverage summary, the SonarCloud result, the test reports | "Backend coverage 95% with 306 tests, mobile 70% with 185 tests. The SonarCloud quality gate passes. The 14 end-to-end scenarios run in CI, and the k6 load test meets all response-time targets." | QA and DevOps |
+| 11 | Quality evidence | Open the CI run, the coverage summary, the SonarCloud result, the test reports | "Backend coverage 97% with 311 tests, mobile 70% with 186 tests. The SonarCloud quality gate passes. The 15 end-to-end scenarios run in CI, and the k6 load test meets all response-time targets." | QA and DevOps |
 | 12 | Requirements and acceptance | Open the acceptance results | "34 of 34 acceptance tests pass; usability: add a subscription in about 30 s, SUS 91.0." | PO |
 
 ## 3. Reminder step (step 8)

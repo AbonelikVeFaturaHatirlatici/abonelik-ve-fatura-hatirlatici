@@ -256,7 +256,7 @@ flowchart LR
     end
 
     subgraph CI["GitHub Actions (CI)"]
-        Checks["openapi-lint, backend-test (postgres:16-alpine service),<br/>api-e2e (14 scenarios, postgres service), mobile-lint,<br/>sonarcloud (quality gate)"]
+        Checks["openapi-lint, backend-test (postgres:16-alpine service),<br/>api-e2e (15 scenarios, Docker Compose), mobile-lint,<br/>sonarcloud (quality gate)"]
     end
 
     Mobile -->|"HTTP / JSON (Bearer JWT)\nhttp://10.0.2.2:8000"| API
@@ -271,7 +271,7 @@ Notes:
 - No `.env` file is needed. `backend/.env` is read only if it exists (`required: false`; template: `backend/.env.example`). The database password defaults to a local-only value and can be overridden with `POSTGRES_PASSWORD`.
 - Development mode is a separate override: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build` mounts `./backend` into the container and starts `uvicorn` with `--reload`. `docker-compose.loadtest.yml` is a third file for the load test (own database on port `5433`, API on port `8001`, `k6` under the `loadtest` profile).
 - The daily job starts with the API unless `SCHEDULER_ENABLED=false`.
-- CI runs the five jobs on every pull request and on pushes to `main` and `develop`. The backend tests and the end-to-end tests use a PostgreSQL service container (ADR-005); `sonarcloud` runs after `backend-test` and `mobile-lint` and uses their coverage reports.
+- CI runs the five jobs on every pull request and on pushes to `main` and `develop`. The backend tests use a PostgreSQL service container; the end-to-end tests start the API and PostgreSQL with Docker Compose (ADR-005); `sonarcloud` runs after `backend-test` and `mobile-lint` and uses their coverage reports.
 
 ## Related documents
 - Decision records: [ADR-001](../adr/ADR-001-moduler-monolit.md), [ADR-002](../adr/ADR-002-hatirlatma-uretimi.md), [ADR-003](../adr/ADR-003-para-ve-tarih.md), [ADR-004](../adr/ADR-004-teknoloji-secimi.md)
