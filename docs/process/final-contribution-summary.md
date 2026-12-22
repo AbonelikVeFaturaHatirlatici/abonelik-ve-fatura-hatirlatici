@@ -101,7 +101,7 @@ The steps of the live demonstration follow the [demo script](../qa/demo-script-f
 | D | Contribution talks (section 3) | All members, in the order of section 3 | 12 min |
 | E | Questions | Each question is answered by the owner of the area (section 1) | as needed |
 
-**Numbers to use in step 11** (the demo script asks for the final numbers): backend 311 tests and 97% line coverage, mobile 186 tests and 70% line coverage, 15 end-to-end scenarios, SonarCloud quality gate passed with rating A for security, reliability and maintainability, 79.5% coverage and 1.0% duplication on `develop`.
+**Numbers to use in step 11** (the demo script asks for the final numbers): backend 311 tests and 97% line coverage, mobile 186 tests and 70% line coverage, 15 end-to-end scenarios, SonarCloud quality gate passed with rating A for security, reliability and maintainability, 0 open and 0 accepted issues, 80.6% coverage and 1.0% duplication on `develop` (analysis of 23 December 2026, `c2eb336`).
 
 **Fallback.** If Docker, the network or the phone fails, the recorded demo video and the screenshots in issue #85 are used (demo script, section 1, item 6), and the presentation continues with part C.
 
@@ -115,7 +115,7 @@ Each member checks their own part with this list before the presentation.
 2. Step 8 of the demo script (reminder job) works: the subscription of step 4 renews exactly 3 days after the demonstration day (Implementation and DevOps).
 3. Every member prepares their two-minute talk (section 3) and the evidence to show.
 4. The fallback is ready: demo video and screenshots (Product Owner).
-5. Every member can answer questions on their own area, for example: why a modular monolith; how the system stays secure without a `.env` file; what the one accepted SonarCloud issue is and why it was accepted; under which conditions the load test ran; "what exactly did you do in this project?"
+5. Every member can answer questions on their own area, for example: why a modular monolith; how the system stays secure without a `.env` file; which SonarCloud findings were fixed and how; under which conditions the load test ran; "what exactly did you do in this project?"
 
 ---
 
