@@ -2,7 +2,7 @@
 
 ## Latest QA results — 12 December 2026
 
-For the F-06 issue [#116](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/116) closeout, the latest backend results are **306 tests** and **95% line coverage**. The earlier 1–2 December results below are retained as historical evidence.
+For the F-06 issue [#116](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/issues/116) closeout, the backend results were **306 tests** and **95% line coverage**; after PR #149 they are **311 tests** and **97% line coverage** ([integration test report](integration-test-report.md)). The earlier 1–2 December results below are retained as historical evidence.
 
 ## Historical QA results — 1–2 December 2026
 
