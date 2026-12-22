@@ -8,7 +8,7 @@ SENG 321 Software Engineering dersi için bir takım projesi: **Abonelik Hatırl
 Dersin amacı mükemmel bir ürün değil, **rolleri doğru uygulamak**: sözleşme, sorumluluk, repo akışı ve izlenebilir belgeler. Küçük ve tutarlı kalmak, büyük ve yarım olmaktan iyidir.
 
 ## 2. Kapsam
-**İçinde:** e-posta + şifre ile kayıt/giriş (JWT); abonelik ekleme, listeleme, tek getirme, iptal (takip listesinden çıkarma); sonraki yenileme tarihi hesabı; hatırlatma üretimi (3 gün ve 1 gün önce, her biri bir kez, 09:00 Europe/Istanbul); hatırlatmaları salt okunur listeleme.
+**İçinde:** e-posta + şifre ile kayıt/giriş (JWT) ve uygulamada çıkış (US-11); abonelik ekleme, listeleme, tek getirme, iptal (takip listesinden çıkarma); sonraki yenileme tarihi hesabı; hatırlatma üretimi (3 gün ve 1 gün önce, her biri bir kez, 09:00 Europe/Istanbul); hatırlatmaları salt okunur listeleme.
 
 **Dışında (bilinçli olarak, ekleme önerme):** gerçek push bildirimi (mock kayıt tutulur), ödeme/banka/e-posta okuma, abonelik servisleriyle entegrasyon, iOS, çoklu para birimi, şifre sıfırlama, hatırlatma erteleme (snooze, US-10).
 
@@ -31,11 +31,14 @@ api/openapi.yaml        API sözleşmesi (tek doğru kaynak)
 backend/app/            FastAPI uygulaması
 backend/app/domain/     saf iş kuralları (web ve veritabanından bağımsız)
 backend/tests/          pytest testleri
-mobile/                 React Native uygulaması (Sprint 2)
+mobile/                 React Native uygulaması
+loadtest/               k6 yük testi
 docs/adr/               mimari karar kayıtları
 docs/architecture/      teknik mimari ve C4 diyagramları
 docs/process/           roller, RACI, destek rehberi, çalışma kuralları
 docs/product/           PO belgeleri
+docs/qa/                test planı, test ve kabul raporları
+docs/devops/            temiz kurulum, APK ve yeniden başlatma kayıtları
 .github/                CI, PR ve issue şablonları, CODEOWNERS
 ```
 Bazı klasörler ilgili PR birleşene kadar görünmeyebilir; `git log` ve açık PR'lara bak.
@@ -54,8 +57,8 @@ Ayrıntı: `docs/process/Destek_ve_Eskalasyon_Rehberi.pdf`, `docs/process/Roller
 
 ## 7. Çalışma kuralları
 - **Sözleşme önce:** Davranış `api/openapi.yaml` ile uyuşmalı. Davranış değişecekse önce sözleşme PR'ı açılır (Architect ve PO görür), sonra kod.
-- **Branch ve PR:** `develop`'tan branch aç (`feat/...`, `docs/...`, `chore/...`), PR'ı **`develop`'a** gönder. `main` ve `develop`'a doğrudan push yok. Her PR en az 1 onay ister; yazar kendi PR'ını onaylayamaz. Sprint teslimi: `develop` → `main` PR'ı ve `sprint-N` tag'i.
-- **Küçük PR:** Bir PR bir iş. PR açıklamasında ilgili issue: `Closes #N`.
+- **Branch ve PR:** `develop`'tan branch aç (`feature/US-xx-kisa-ad`, `fix/...`, `docs/...`, `chore/...`), PR'ı **`develop`'a** gönder. `main` ve `develop`'a doğrudan push yok. Her PR en az 1 onay ister; yazar kendi PR'ını onaylayamaz. Sprint teslimi: `develop` → `main` PR'ı ve `sprintN` tag'i (`sprint1`, `sprint2`, `sprint3`; final teslimi `final`).
+- **Küçük PR:** Bir PR bir iş. PR açıklamasında ilgili issue: `develop`'a giden PR'da `Refs #N` (issue birleşmeden sonra elle kapatılır; `Closes #N` yalnızca `main`'e birleşince kapatır).
 - **İş kaynağı:** Yapılacaklar GitHub issue'larında (US-xx hikâyeler, T-xx rol görevleri). Kabul kriterleri issue'dadır; iş onların testle geçmesiyle biter.
 - **Commit mesajı:** `tür: kısa açıklama` (`feat:`, `fix:`, `docs:`, `chore:`, `test:`).
 
@@ -63,8 +66,10 @@ Ayrıntı: `docs/process/Destek_ve_Eskalasyon_Rehberi.pdf`, `docs/process/Roller
 ```bash
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env            # değerleri doldur; .env git'e girmez
+pip install -r requirements-dev.txt
+cp .env.example .env            # JWT_SECRET'ı doldur (en az 32 karakter); .env git'e girmez
+set -a; . ./.env; set +a        # uygulama .env dosyasını kendisi okumaz
+alembic upgrade head            # çalışan PostgreSQL gerekir (kökte: docker compose up -d db)
 uvicorn app.main:app --reload   # http://localhost:8000/health
 ruff check . && pytest --cov=app --cov-fail-under=50
 ```
