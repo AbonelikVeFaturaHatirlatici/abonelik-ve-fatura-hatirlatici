@@ -1,10 +1,25 @@
-.venv
-__pycache__
-*.pyc
-*.pyo
-*.pyd
-.pytest_cache
-.ruff_cache
-.coverage
-htmlcov
+# İmaja girmemesi gerekenler (Dockerfile yalnızca app/, alembic/, alembic.ini,
+# requirements.txt ve docker-entrypoint.sh kopyalar; bu liste ek güvencedir).
+.git
+.gitignore
+
+# Gizli bilgiler
 .env
+.env.*
+!.env.example
+
+# Yerel ortam ve artıklar
+.venv
+venv
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Test ve kapsam çıktıları
+tests/
+.coverage
+coverage.xml
+coverage.md
+htmlcov/

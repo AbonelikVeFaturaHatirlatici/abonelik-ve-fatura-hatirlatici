@@ -1,0 +1,77 @@
+name: NFR-D1 Clean-Machine Install (Linux)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "docker-compose.yml"
+      - "backend/Dockerfile"
+      - "backend/docker-entrypoint.sh"
+      - "backend/requirements.txt"
+      - "docs/devops/clean-install-and-apk.md"
+      - ".github/workflows/nfr-d1-clean-install.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  clean-install-linux:
+    name: nfr-d1-clean-install-linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify clean-machine Docker Compose start without .env (NFR-D1)
+        run: |
+          set -euo pipefail
+          trap 'docker compose down -v >/dev/null 2>&1 || true' EXIT
+
+          if [ -f backend/.env ]; then
+            echo "ERROR: backend/.env should not exist on a clean checkout."
+            exit 1
+          fi
+
+          docker_ver="$(docker --version)"
+          compose_ver="$(docker compose version)"
+          os_info="$(lsb_release -ds 2>/dev/null || uname -sr)"
+
+          start_ns="$(date +%s%N)"
+          docker compose up -d --build --wait
+          health_body="$(curl --fail --silent --show-error http://localhost:8000/health)"
+          end_ns="$(date +%s%N)"
+
+          elapsed_ms=$(( (end_ns - start_ns) / 1000000 ))
+          elapsed_sec="$(awk "BEGIN { printf \"%.2f\", ${elapsed_ms}/1000 }")"
+
+          echo "OS: ${os_info}"
+          echo "Docker: ${docker_ver} / ${compose_ver}"
+          echo "Health response: ${health_body}"
+          echo "Elapsed: ${elapsed_sec}s (target <= 120s)"
+
+          if [ "${elapsed_ms}" -gt 120000 ]; then
+            echo "ERROR: Clean-machine start exceeded 120s (${elapsed_sec}s)."
+            docker compose logs
+            exit 1
+          fi
+
+          if [ "${health_body}" != '{"status":"ok"}' ]; then
+            echo "ERROR: Unexpected /health body: ${health_body}"
+            exit 1
+          fi
+
+          # Verify Alembic migration ran and auto-generated JWT secret exists in volume.
+          docker compose exec -T api test -s /var/lib/abonelik/jwt_secret
+          reminder_out="$(docker compose exec -T api python -c "from app.services.reminder_job import run_daily_reminder_job; from app.infra.notifier import MockNotifier; print(run_daily_reminder_job(MockNotifier()))")"
+          echo "Reminder job output: ${reminder_out}"
+
+          {
+            echo "## NFR-D1 Clean-Machine Install (Machine 2 — Linux)"
+            echo ""
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| OS | \`${os_info}\` |"
+            echo "| Docker | \`${docker_ver}\` / \`${compose_ver}\` |"
+            echo "| \`backend/.env\` | Not present (auto-generated \`/var/lib/abonelik/jwt_secret\`) |"
+            echo "| \`docker compose up -d --build --wait\` + \`/health\` | **${elapsed_sec} s** (target ≤ 120 s) |"
+            echo "| \`GET /health\` | \`200 OK\` — \`${health_body}\` |"
+            echo "| Manual reminder job (\`docker compose exec\`) | \`${reminder_out}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"

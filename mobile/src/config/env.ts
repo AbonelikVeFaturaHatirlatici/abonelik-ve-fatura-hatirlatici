@@ -4,6 +4,7 @@
  * Değerler `mobile/.env` dosyasından ya da komut satırından gelir (.env.example'a bakın).
  * Bu dosyalara gizli bilgi yazılmaz: `EXPO_PUBLIC_` değerleri uygulama paketine girer.
  */
+import { trimTrailingSlashes } from '../utils/text';
 
 // Expo/Node global'i; tipi `expo/types` veya `@types/node` yüklü olmasa da derlensin diye
 // yalnızca bu modülde bildirilir (çalışma anındaki global `process`'i değiştirmez).
@@ -14,7 +15,7 @@ export const DEFAULT_API_BASE_URL = 'http://10.0.2.2:8000';
 
 function readBaseUrl(): string {
   const value = process.env.EXPO_PUBLIC_API_BASE_URL?.trim();
-  return (value || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
+  return trimTrailingSlashes(value || DEFAULT_API_BASE_URL);
 }
 
 /** API taban adresi; `EXPO_PUBLIC_API_BASE_URL` ile ezilir. */

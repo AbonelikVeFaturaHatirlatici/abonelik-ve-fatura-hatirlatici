@@ -23,6 +23,7 @@ import type {
 } from '../types/api';
 import { nowUtc, today } from '../utils/clock';
 import { serverErrors } from '../utils/strings';
+import { isEmailFormat } from '../utils/text';
 import {
   AMOUNT_KURUS_MAX,
   EMAIL_MAX_LENGTH,
@@ -87,7 +88,7 @@ function authenticate(token: string): StoredUser {
 
 function validateCredentials(body: Credentials): string {
   const email = body.email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > EMAIL_MAX_LENGTH) {
+  if (!isEmailFormat(email) || email.length > EMAIL_MAX_LENGTH) {
     badRequest('Geçerli bir e-posta adresi girin.');
   }
   if (body.password.length < PASSWORD_MIN_LENGTH) {

@@ -1,0 +1,14 @@
+{
+  "subscriptions": 10000,
+  "batch_size": 1000,
+  "date": "2026-12-15",
+  "full_seconds": 16.533,
+  "full_generated": 10000,
+  "full_sent": 10000,
+  "full_failed": 0,
+  "batch_generated": 10000,
+  "batch_sent": 10000,
+  "batch_failed": 0,
+  "matching_reminders": true,
+  "passed": true
+}

@@ -1,0 +1,38 @@
+name: NFR-R4 Restart Recovery
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "docker-compose.yml"
+      - "backend/Dockerfile"
+      - "backend/docker-entrypoint.sh"
+      - "backend/app/infra/config.py"
+      - "backend/scripts/verify_restart_recovery.py"
+      - "docs/devops/nfr-r4-restart-recovery.md"
+      - ".github/workflows/nfr-r4-restart-verify.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  restart-recovery:
+    name: nfr-r4-restart-recovery
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run 3x Docker Compose restart recovery test (NFR-R4)
+        run: |
+          set -euo pipefail
+          trap 'docker compose down -v >/dev/null 2>&1 || true' EXIT
+          python backend/scripts/verify_restart_recovery.py --repeats 3 --max-seconds 60 | tee nfr-r4-output.log
+          {
+            echo "## NFR-R4 Restart Recovery Results"
+            echo ""
+            echo '```text'
+            cat nfr-r4-output.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

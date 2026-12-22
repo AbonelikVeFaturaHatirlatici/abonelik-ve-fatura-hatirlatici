@@ -27,7 +27,14 @@ def test_one_day_reminder_on_renewal_minus_1():  # AT-23
 
 def test_same_input_gives_same_output_idempotent():  # AT-24 (saf fonksiyon)
     args = (START, Period.MONTHLY, CREATED, date(2026, 11, 14))
-    assert due_reminders(*args) == due_reminders(*args)
+    first = due_reminders(*args)
+    second = due_reminders(*args)
+    expected = [
+        DueReminder(R, 3, date(2026, 11, 12)),
+        DueReminder(R, 1, date(2026, 11, 14)),
+    ]
+    assert first == expected
+    assert second == expected
 
 
 def test_added_two_days_before_renewal_gets_only_one_day_reminder():  # AT-25

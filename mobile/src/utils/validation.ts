@@ -5,6 +5,7 @@
 import { addDays, isValidCalendarDate, toIsoDate } from '../domain/renewal';
 import type { IsoDate } from '../types/api';
 import { strings } from './strings';
+import { isEmailFormat } from './text';
 
 export const EMAIL_MAX_LENGTH = 254;
 export const PASSWORD_MIN_LENGTH = 8;
@@ -18,11 +19,9 @@ export type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string
 
 const fail = <T>(error: string): ParseResult<T> => ({ ok: false, error });
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function validateEmail(email: string): string | null {
   const value = email.trim();
-  if (!EMAIL_PATTERN.test(value) || value.length > EMAIL_MAX_LENGTH) {
+  if (!isEmailFormat(value) || value.length > EMAIL_MAX_LENGTH) {
     return strings.auth.errEmail;
   }
   return null;

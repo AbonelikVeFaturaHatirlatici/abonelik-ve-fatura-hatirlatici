@@ -13,25 +13,27 @@ jobs:
     name: openapi-lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Spectral lint (api/ varsa)
-        run: |
-          if ls api/*.y*ml >/dev/null 2>&1; then
-            npx --yes @stoplight/spectral-cli@6 lint api/*.y*ml
-          else
-            echo "api/ henüz yok, adım atlandı."
-          fi
+      - uses: actions/checkout@v7
+      - name: Spectral lint
+        env:
+          # Paket kurulum betikleri çalıştırılmaz (Sonar: npm --ignore-scripts).
+          npm_config_ignore_scripts: "true"
+        run: npx --yes @stoplight/spectral-cli@6 lint api/*.y*ml
 
   backend-test:
     name: backend-test
     runs-on: ubuntu-latest
+    env:
+      # Repoda parola yok: her çalıştırma için tek kullanımlık test veritabanı parolası.
+      # (services bloğu job env'ini okuyamadığı için aynı ifade aşağıda tekrarlanır.)
+      CI_DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
     services:
       postgres:
         image: postgres:16-alpine
         env:
           POSTGRES_DB: abonelik_test
           POSTGRES_USER: abonelik
-          POSTGRES_PASSWORD: abonelik
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
           TZ: Europe/Istanbul
         ports:
           - 5432:5432
@@ -41,33 +43,30 @@ jobs:
           --health-timeout=5s
           --health-retries=5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Lint ve test (backend/ varsa)
+      - name: Lint ve test
         env:
-          DATABASE_URL: postgresql://abonelik:abonelik@localhost:5432/abonelik_test
-          TEST_DATABASE_URL: postgresql://abonelik:abonelik@localhost:5432/abonelik_test
           REQUIRE_TEST_DB: "1"
           TZ: Europe/Istanbul
         run: |
-          if [ -f backend/requirements.txt ]; then
-            cd backend
-            pip install -r requirements.txt pytest pytest-cov ruff
-            ruff check .
-            pytest --cov=app --cov-fail-under=50 --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=html:htmlcov --cov-report=markdown:coverage.md
-            {
-              echo "## Backend Coverage Summary"
-              echo ""
-              cat coverage.md
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "backend/ henüz yok, adım atlandı."
-          fi
+          # Bağlantı adresleri çalışma anında, parola ortam değişkeninden kurulur.
+          export DATABASE_URL="postgresql://abonelik:${CI_DB_PASSWORD}@localhost:5432/abonelik_test"
+          export TEST_DATABASE_URL="${DATABASE_URL}"
+          cd backend
+          pip install -r requirements-dev.txt
+          ruff check .
+          pytest --cov=app --cov-fail-under=50 --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=html:htmlcov --cov-report=markdown:coverage.md --junitxml=pytest-results.xml
+          {
+            echo "## Backend Coverage Summary"
+            echo ""
+            cat coverage.md
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload backend coverage report
         if: always() && hashFiles('backend/coverage.xml') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-coverage
           path: |
@@ -75,41 +74,130 @@ jobs:
             backend/coverage.md
             backend/htmlcov/
 
+      - name: Upload backend pytest results
+        if: always() && hashFiles('backend/pytest-results.xml') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-results
+          path: backend/pytest-results.xml
+
+  api-e2e:
+    name: api-e2e
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROJECT_NAME: qa-e2e
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci --ignore-scripts
+      - name: Start API and PostgreSQL with Docker Compose
+        run: |
+          start=$(date +%s%3N)
+          docker compose up --build --detach --wait --wait-timeout 120
+          status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/health)
+          elapsed=$(( $(date +%s%3N) - start ))
+          echo "Compose startup to /health on $RUNNER_OS ($GITHUB_SHA): HTTP $status in $elapsed ms" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$status" = 200
+      - name: Run E2E against the Compose API
+        working-directory: mobile
+        shell: bash
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8000
+        run: npm run test:e2e 2>&1 | tee e2e-results.log
+      - name: Collect API logs
+        if: always()
+        run: docker compose logs --no-color api > "$RUNNER_TEMP/e2e-api.log"
+      - name: Stop isolated E2E services
+        if: always()
+        run: docker compose down --volumes
+      - name: Upload E2E results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-e2e-results
+          path: |
+            mobile/e2e-results.log
+            ${{ runner.temp }}/e2e-api.log
+          if-no-files-found: ignore
+
   mobile-lint:
     name: mobile-lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+      - name: Lint, tip kontrolü ve test
+        run: |
+          cd mobile
+          npm ci --ignore-scripts
+          npm run lint
+          npm run typecheck
+          npm test -- --coverage --watchAll=false
+          {
+            echo "## Mobile Test Coverage"
+            echo ""
+            echo "Jest unit testleri ve coverage raporu tamamlandı (detaylar \`mobile-coverage\` artifact içinde)."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload mobile coverage report
+        if: always() && hashFiles('mobile/coverage/**') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: mobile-coverage
+          path: mobile/coverage/
+
+  sonarcloud:
+    name: sonarcloud
+    needs: [backend-test, mobile-lint]
+    # Fork'lardan gelen PR'larda gizli anahtar yoktur; analiz atlanır.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: mobile/package-lock.json
-      - name: Lint, tip kontrolü ve test (mobile/ varsa)
-        run: |
-          if [ -f mobile/package.json ]; then
-            cd mobile
-            npm ci
-            npm run lint
-            npm run typecheck
-            if node -e "const pkg = require('./package.json'); process.exit(pkg.scripts && pkg.scripts.test ? 0 : 1)"; then
-              npm test -- --coverage --watchAll=false
-              if [ -f coverage/lcov-report/index.html ]; then
-                {
-                  echo "## Mobile Test Coverage"
-                  echo ""
-                  echo "Jest unit testleri ve coverage raporu tamamlandı (detaylar \`mobile-coverage\` artifact içinde)."
-                } >> "$GITHUB_STEP_SUMMARY"
-              fi
-            else
-              echo "mobile test script henüz yok (T-16 bekleniyor), adım atlandı."
-            fi
-          else
-            echo "mobile/ henüz yok, adım atlandı."
-          fi
-      - name: Upload mobile coverage report
-        if: always() && hashFiles('mobile/coverage/**') != ''
-        uses: actions/upload-artifact@v4
+      - name: Install mobile dependencies (tsconfig çözümlemesi için)
+        run: npm ci --prefix mobile --ignore-scripts
+      - name: Download backend coverage
+        uses: actions/download-artifact@v8
+        with:
+          name: backend-coverage
+          path: backend
+      - name: Download mobile coverage
+        uses: actions/download-artifact@v8
         with:
           name: mobile-coverage
-          path: mobile/coverage/
+          path: mobile/coverage
+      - name: Make coverage paths relative to the repository root
+        run: |
+          # coverage.py: dosya adları app/ köküne göre; lcov: mobile/ köküne göre
+          sed -i -e 's#<source>[^<]*</source>#<source>.</source>#' \
+                 -e 's#filename="#filename="backend/app/#' backend/coverage.xml
+          sed -i 's#^SF:#SF:mobile/#' mobile/coverage/lcov.info
+      - name: SonarCloud scan
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+      - name: SonarCloud skipped
+        if: env.SONAR_TOKEN == ''
+        run: echo "::warning::SONAR_TOKEN tanımlı değil, SonarCloud analizi atlandı."

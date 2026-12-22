@@ -10,7 +10,8 @@
 
 # Testler: Kalite güvence
 /backend/tests/                     @nadirtaskiran @Faldozn
-/mobile/__tests__/                  @nadirtaskiran @Faldozn
+/mobile/src/**/__tests__/           @nadirtaskiran @Faldozn
+/mobile/test/                       @nadirtaskiran @Faldozn
 
 # Ürün ve gereksinimler: Product Owner
 /docs/product/                      @zsudedeveli
