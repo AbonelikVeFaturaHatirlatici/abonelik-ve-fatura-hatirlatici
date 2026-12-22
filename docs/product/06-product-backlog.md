@@ -69,14 +69,14 @@ The two-reminder feature is the core value of the product (the hypothesis in the
 
 ### 4.2 Refinement of large and partly delivered stories
 
-**US-08 (8 points) is delivered in two vertical slices** that are tracked as a checklist in issue #16. Slice 1 is already merged; slice 2 remains.
+**US-08 (8 points) is delivered in two vertical slices** that are tracked as a checklist in issue #16. Both slices are merged.
 
 | Slice | Content | Points | Status |
 |---|---|---:|---|
 | US-08a | Pure rule `due_reminders`: which reminders are due for a subscription on a given day, including late addition and catch-up (ADR-002); unit tests AT-22 to AT-27, AT-30 | 3 | Done (PR #32) |
-| US-08b | Daily job at 09:00 Europe/Istanbul: reads active subscriptions, calls the rule, stores reminders with status `sent_mock` through the mock notifier, idempotent, logs the count (NFR-R1, NFR-D3) | 5 | Not started |
+| US-08b | Daily job at 09:00 Europe/Istanbul: reads active subscriptions, calls the rule, stores reminders with status `sent_mock` through the mock notifier, idempotent, logs the count (NFR-R1, NFR-D3) | 5 | Done (PR #65; tests PR #96) |
 
-**Action:** issue #16 was closed when the pull request of slice 1 merged. By the Definition of Done the story is not finished, so the Architect re-opens #16 (or opens a child issue "US-08b") before Sprint 3 planning, so that the board shows the real state.
+**History:** issue #16 was closed when the pull request of slice 1 merged, before the story was finished. Slice 2 followed, and the Product Owner accepted US-08 on 2 December 2026.
 
 **US-07 (5 points)** has its pure function and tests merged (PR #4). What remains is showing the date through the API (`createSubscription`, `listSubscriptions`, `getSubscription`) and in the screens; this is done inside US-03 and US-04, and US-07 is closed when AT-18 to AT-21 pass through the API.
 
@@ -224,7 +224,7 @@ The issues T-07 to T-13 (#57 to #63) were created on 18 November 2026 and belong
 | US-05 | yes | yes (AT-16, 17, 26) | yes | yes (dialog) | yes | none | **yes** |
 | US-06 | yes | yes (AT-12..15) | yes | yes (S4 error) | yes | none | **yes** |
 | US-07 | yes | yes (AT-18..21) | yes | yes (S2, S3) | yes | none | **yes** |
-| US-08 | yes | yes (AT-22..27, 30) | yes | yes (S2, S5) | yes (split) | #16 state (see 4.2) | **yes** after #16 is re-opened |
+| US-08 | yes | yes (AT-22..27, 30) | yes | yes (S2, S5) | yes (split) | none (see 4.2) | **yes** |
 | US-09 | yes | yes (AT-28, 29) | yes | yes (S5) | yes | none | **yes** |
 | US-11 | yes | yes (AT-31, 32) | no API needed | yes (S1) | yes | none | **yes** |
 

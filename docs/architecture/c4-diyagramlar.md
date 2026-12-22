@@ -71,7 +71,7 @@ How it runs: Docker Compose starts two containers: `api` (API + daily job) and `
  
 Change introduced in Sprint 2: The mobile app calls the API through a typed client generated from the `api/openapi.yaml` contract (S2-06, ADR-006). During development, the Prism mock server can be used before the backend is ready.
 
-Change introduced in Sprint 3: The tests run against a real PostgreSQL 16 database. GitHub Actions has five jobs (`api-e2e` and `sonarcloud` were added for the final): `openapi-lint` (Spectral), `backend-test` (ruff and pytest with a `postgres:16-alpine` service container, coverage at least 50%), `api-e2e` (14 end-to-end scenarios against the real API and PostgreSQL), `mobile-lint` (ESLint, TypeScript check and Jest, coverage at least 50%) and `sonarcloud` (static analysis and quality gate, using the backend and mobile coverage reports) (ADR-005). The `api` container starts the daily job from the application lifespan unless `SCHEDULER_ENABLED=false`.
+Change introduced in Sprint 3: The tests run against a real PostgreSQL 16 database. GitHub Actions has five jobs (`api-e2e` and `sonarcloud` were added for the final): `openapi-lint` (Spectral), `backend-test` (ruff and pytest with a `postgres:16-alpine` service container, coverage at least 50%), `api-e2e` (15 end-to-end scenarios against the API and PostgreSQL started with Docker Compose), `mobile-lint` (ESLint, TypeScript check and Jest, coverage at least 50%) and `sonarcloud` (static analysis and quality gate, using the backend and mobile coverage reports) (ADR-005). The `api` container starts the daily job from the application lifespan unless `SCHEDULER_ENABLED=false`.
  
 ## Level 3: Components (Backend API)
  

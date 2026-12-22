@@ -1,7 +1,7 @@
 # GitHub Repository and Git-Flow Workflow
 
 **Repository:** https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici
-**Version / date:** 1.1 · 1 November 2026
+**Version / date:** 1.2 · 22 December 2026
 **Owners:** Lead Architect (accountable), DevOps Engineer (responsible), Scrum Master (consulted)
 **Decision:** D-18 (feature branches start from `develop`)
 
@@ -19,18 +19,21 @@ This document describes the workflow **as it is configured in the repository tod
 ├── api/
 │   └── openapi.yaml                OpenAPI contract
 ├── backend/                        FastAPI service, Alembic migrations, tests, Dockerfile
-├── mobile/                         Android application (skeleton task T-05)
+├── mobile/                         Android application (React Native + Expo)
 ├── docs/
 │   ├── CONTRIBUTING.md             Short contribution rules
-│   ├── adr/                        Architecture decision records (ADR-001 … ADR-004)
+│   ├── adr/                        Architecture decision records (ADR-001 … ADR-006)
 │   ├── architecture/               Technical architecture v4, C4 diagrams, database schema
 │   ├── process/                    RACI, escalation guide, this workflow, LLM working guide
-│   └── product/                    Proposal, vision, requirements, backlog, decision log
+│   ├── product/                    Proposal, vision, requirements, backlog, decision log
+│   ├── qa/                         Test plan, test and acceptance reports
+│   └── devops/                     Clean install, APK and restart records
+├── loadtest/                       k6 load test
 └── .github/
     ├── CODEOWNERS
     ├── pull_request_template.md
     ├── ISSUE_TEMPLATE/             user_story.md, bug.md, config.yml
-    └── workflows/ci.yml            CI jobs: backend-test, openapi-lint
+    └── workflows/ci.yml            CI jobs: openapi-lint, backend-test, api-e2e, mobile-lint, sonarcloud
 ```
 
 ## 2. Branching strategy
@@ -56,7 +59,7 @@ gitGraph
     checkout develop
     merge feature/US-01-register
     checkout main
-    merge develop tag: "sprint-1"
+    merge develop tag: "sprint1"
 ```
 
 ### Naming conventions
@@ -65,7 +68,7 @@ gitGraph
 |---|---|---|
 | Story branch | `feature/US-<nn>-<short-name>` | `feature/US-08-two-reminders` |
 | Other branch types | `fix/…`, `chore/…`, `docs/…` | `fix/hatirlatma-kurali-ve-period`, `docs/db-semasi`, `chore/codeowners-nesibe` |
-| Release tag | `sprint-<n>` | `sprint-1` |
+| Release tag | `sprint<n>`, `final` | `sprint1` |
 | Commit message | `<type>: <short summary>` with types `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `ci` | `fix: next_renewal raises ValueError for an unsupported period` |
 
 Commit messages carry the change type. The link to the issue is made in the pull request (section 4), so that a commit and its review stay together.
@@ -89,7 +92,7 @@ Current backlog: stories US-01 … US-10 are issues #9 … #18; technical tasks 
 
 1. Create the branch from `develop` (`git checkout develop && git pull`).
 2. Open the pull request into `develop` (`gh pr create --base develop`) and fill in the template.
-3. Link the issue in the description: `Closes #<issue>` when the pull request completes the issue, `Refs #<issue>` when it only contributes to it.
+3. Link the issue in the description: `Refs #<issue>`. GitHub closes an issue with `Closes #<issue>` only on a merge into the default branch (`main`), so a completed issue is closed by hand after the merge into `develop`.
 4. The pull request shows evidence: tests passed, a screenshot, or review notes.
 5. At least one teammate who is **not the author** approves. Changes to the contract, ADRs, architecture documents and the domain code are reviewed by the Lead Architect (see `.github/CODEOWNERS`).
 6. The required checks `backend-test` and `openapi-lint` pass.
@@ -142,8 +145,8 @@ gh issue list --state all --limit 100 --json number,assignees \
 # after the develop → main pull request is approved and merged
 git checkout main
 git pull
-git tag -a sprint-1 -m "Sprint 1 submission"
-git push origin sprint-1
+git tag -a sprint1 -m "Sprint 1 submission"
+git push origin sprint1
 ```
 
 Create a GitHub release for the tag and paste the submission evidence list into the release notes.
@@ -152,6 +155,6 @@ Create a GitHub release for the tag and paste the submission evidence list into 
 
 - [ ] An issue exists and is assigned to me.
 - [ ] My branch is created from `develop` and named `feature/<id>-<name>` (or `fix/`, `chore/`, `docs/`).
-- [ ] My pull request targets `develop`, links the issue (`Closes #` or `Refs #`) and has evidence.
+- [ ] My pull request targets `develop`, links the issue (`Refs #`) and has evidence.
 - [ ] My reviewer is not me.
 - [ ] `backend-test` and `openapi-lint` are green before the merge.

@@ -41,7 +41,7 @@ Uygulama backend'e `src/api/httpApi.ts` üzerinden bağlanır. İstek ve yanıt 
 ```bash
 npm run generate:api        # src/api/schema.d.ts yeniden üretilir
 npm run typecheck           # sözleşmeyle uyumsuz kod burada yakalanır
-npm run generate:api:check  # CI için: üretilen dosya güncel değilse hata verir
+npm run generate:api:check  # üretilen dosya güncel değilse hata verir (CI'da henüz çalışmıyor)
 ```
 
 `api/openapi.yaml` mobil tarafta değiştirilmez; davranış değişikliği önce sözleşme PR'ı ile yapılır (AGENTS.md §7).
