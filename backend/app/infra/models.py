@@ -78,7 +78,7 @@ class Subscription(Base):
     __tablename__ = "subscriptions"
     __table_args__ = (
         CheckConstraint("amount_kurus > 0", name="chk_subscriptions_amount_positive"),
-        # Üst sınır INTEGER tipinin kendisidir (2147483647); app.domain.rules ile aynı.
+        # Üst sınır (100.000.000 kuruş) uygulama katmanındadır (app.domain.rules).
         CheckConstraint(
             "period IN ('monthly', 'yearly')", name="chk_subscriptions_period"
         ),
