@@ -90,7 +90,7 @@ Each relationship is described by the information exchanged, its direction, its 
 - Duplicate prevention.
 - Daily reminder job (3 days and 1 day before), mock notifier.
 - Read-only reminder list.
-- Android application with three screens: login/register, subscription list, add form.
+- Android application with three screens: login/register, subscription list, add form (extended to five screens in Sprint 2, D-23).
 - Warning that removal does not cancel the real subscription.
 
 ### 4.2 Out of scope (first release)

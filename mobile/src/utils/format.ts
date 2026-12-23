@@ -1,13 +1,13 @@
 import { daysBetween } from '../domain/renewal';
 import type { IsoDate, Period } from '../types/api';
 import { strings } from './strings';
+import { groupThousands } from './text';
 
 /** 22999 → "229,99 ₺", 149900 → "1.499,00 ₺" */
 export function formatKurus(amountKurus: number): string {
   const lira = Math.floor(amountKurus / 100);
   const kurus = amountKurus % 100;
-  const grouped = String(lira).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return `${grouped},${String(kurus).padStart(2, '0')} ₺`;
+  return `${groupThousands(String(lira))},${String(kurus).padStart(2, '0')} ₺`;
 }
 
 /** "2026-02-28" → "28.02.2026" (UIR-07) */

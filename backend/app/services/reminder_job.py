@@ -26,7 +26,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -179,14 +179,21 @@ def run_daily_reminder_job(
     """Zamanlayıcının çağırdığı giriş noktası. Kendi veritabanı oturumunu açar ve kapatır."""
     run_date = today if today is not None else today_local()
     with session_factory() as db:
+        checked = db.scalar(
+            select(func.count())
+            .select_from(Subscription)
+            .where(Subscription.status == SUBSCRIPTION_STATUS_ACTIVE)
+        )
         generated = generate_reminders(db, run_date)
         sent, failed = dispatch_due_reminders(db, notifier, run_date)
     result = ReminderJobResult(
         run_date=run_date, generated=generated, sent=sent, failed=failed
     )
     logger.info(
-        "Günlük hatırlatma işi tamamlandı: tarih=%s uretilen=%d gonderilen=%d basarisiz=%d",
+        "Günlük hatırlatma işi tamamlandı: "
+        "tarih=%s kontrol_edilen=%d uretilen=%d gonderilen=%d basarisiz=%d",
         result.run_date.isoformat(),
+        checked,
         result.generated,
         result.sent,
         result.failed,

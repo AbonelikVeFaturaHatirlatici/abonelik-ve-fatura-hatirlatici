@@ -3,7 +3,7 @@
 **Project:** Subscription Reminder Mobile Application
 **Course:** BM 321 / SENG 321 · Software Engineering Project · Sprint 2 · Team 11
 **Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner and Requirements Engineer
-**Version / date:** 2.0 · 17 November 2026 (supersedes version 1.0 of 31 October 2026)
+**Version / date:** 2.1 · 11 December 2026 (evidence updated after the Sprint 3 tests; supersedes version 2.0 of 17 November 2026 and version 1.0 of 31 October 2026)
 **Applies decisions:** D-01 to D-27 in [decision-log.md](decision-log.md)
 **Status:** Product Owner approved; peer review through pull request
 
@@ -17,7 +17,7 @@
 | [decision-log.md](decision-log.md) | Product decisions D-01 to D-27 |
 | [../../api/openapi.yaml](../../api/openapi.yaml) | API contract (owned by the Lead Architect) |
 | [../architecture/db-semasi.md](../architecture/db-semasi.md) | Database schema (owned by the Lead Architect) |
-| [../adr/](../adr/) | Architecture decision records ADR-001 to ADR-004 |
+| [../adr/](../adr/) | Architecture decision records ADR-001 to ADR-006 |
 | [../qa/test-plan.md](../qa/test-plan.md) | QA test plan and scenarios (`QA-*` identifiers) |
 
 ---
@@ -232,7 +232,7 @@ flowchart LR
 | Item | Description |
 |---|---|
 | Actor / trigger | The scheduler, every day at 09:00 Europe/Istanbul. |
-| Main flow | 1. The job takes today's date. 2. For every **active** subscription it calculates the next renewal date. 3. For the 3-day and the 1-day threshold it checks whether `remindOn ≤ today` and `remindOn ≥` the day the subscription was added, and whether the renewal day has not arrived. 4. For each due threshold without an existing record it creates a reminder with status `sent_mock`. 5. It logs the number of reminders created. |
+| Main flow | 1. The job takes today's date. 2. For every **active** subscription it calculates the next renewal date. 3. For the 3-day and the 1-day threshold it checks whether `remindOn ≤ today` and `remindOn ≥` the day the subscription was added, and whether the renewal day has not arrived. 4. For each due threshold without an existing record it creates a reminder with status `created`, then sends it through the mock notifier and marks it `sent_mock`. 5. It logs the number of reminders created. |
 | Alternative flows | **A1** The job did not run on an earlier day: the next run makes up the missed reminder while the renewal day has not arrived (catch-up). **A2** The job runs twice on the same day: the database unique constraint prevents duplicates. **A3** The subscription is cancelled: it is skipped. |
 | Postcondition | At most one reminder exists per (subscription, renewal date, daysBefore). |
 | Business rules | BR-02, BR-04, BR-05, BR-06, BR-12 |
@@ -292,7 +292,7 @@ The screens, components, states and Turkish texts are specified in [08-user-flow
 | UIR-07 | Dates shall be shown as `DD.MM.YYYY`; the next renewal date shall be shown with the number of days left. | Should | Demo |
 | UIR-08 | The add form shall show the currency as the fixed label "TRY" and shall not send it in the request. | Must | Inspection |
 | UIR-09 | The removal action shall be reachable from S2 and S3 and shall be disabled for a subscription that is already removed. | Should | Demo |
-| UIR-10 | The add-subscription flow shall be completable in under 60 seconds by a new user (NFR-U1). | Should | Usability test |
+| UIR-10 | The add-subscription flow shall be completable in under 60 seconds by a new user (NFR-U1). | Should | Usability test. Passed: 5 of 5 participants within 60 s without help, 6 Dec 2026 ([record](../qa/usability-test-sprint-3.md)) |
 
 ### 3.4 External interface requirements
 

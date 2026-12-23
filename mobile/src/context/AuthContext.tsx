@@ -56,12 +56,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    tokenStorage.load().then((stored) => {
-      if (active) {
-        setToken(stored);
-        setIsRestoring(false);
-      }
-    });
+    // load() okuma hatasını kendisi yakalayıp null döndürür; catch yine de açılışın
+    // asla takılı kalmamasını garanti eder. `void`: Promise bilerek beklenmez (Sonar S4822).
+    void tokenStorage
+      .load()
+      .catch(() => null)
+      .then((stored) => {
+        if (active) {
+          setToken(stored);
+          setIsRestoring(false);
+        }
+      });
     return () => {
       active = false;
     };

@@ -12,6 +12,7 @@
  */
 import { ApiNetworkError, toApiRequestError } from '../data/apiError';
 import type { ApiClient } from '../types/api';
+import { trimTrailingSlashes } from '../utils/text';
 import type { operations, paths } from './schema';
 
 type OperationId = keyof operations;
@@ -67,7 +68,7 @@ function buildUrl(baseUrl: string, path: string, params: Record<string, string> 
     }
     return encodeURIComponent(value);
   });
-  return `${baseUrl.replace(/\/+$/, '')}${filled}`;
+  return `${trimTrailingSlashes(baseUrl)}${filled}`;
 }
 
 async function readJson(response: Response): Promise<unknown> {

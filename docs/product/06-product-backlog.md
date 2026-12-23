@@ -2,7 +2,7 @@
 
 **Project:** Subscription Reminder Mobile Application
 **Owner:** Zeynep Sude Develi (`zsudedeveli`), Product Owner and Requirements Engineer
-**Version / date:** 2.2 · 2 December 2026 · Sprint 2 baseline, *Status* column updated for Sprint 3 (version 2.0 of 17 November 2026 superseded version 1.0 of 31 October 2026)
+**Version / date:** 2.4 · 15 December 2026 (release plan dates corrected to the schedule: Sprint 3 ends 14 Dec, Final 8 to 27 Dec) · Sprint 2 baseline, *Status* column updated for Sprint 3 (version 2.0 of 17 November 2026 superseded version 1.0 of 31 October 2026)
 **Source of truth for live state:** GitHub issues and the milestones `Sprint-1`, `Sprint-2`, `Sprint-3`. This file is the refined baseline of Sprint 2; the *Status* column is updated at every sprint planning and review.
 
 Related documents: [SRS](03-requirements.md) · [Non-functional requirements](07-nonfunctional-requirements.md) · [User flows and prototype specification](08-user-flows-and-prototype-spec.md) · [Decision log](decision-log.md)
@@ -23,8 +23,15 @@ Related documents: [SRS](03-requirements.md) · [Non-functional requirements](07
 |---|---|---|---|
 | Sprint 1 (done) | 22 Oct – 5 Nov 2026 | Foundation | Proposal, vision, OpenAPI draft, roles, Git-Flow, initial backlog; tasks T-01 to T-04, T-06 |
 | **Sprint 2** | 6 Nov – 24 Nov 2026 (submission deadline 24 Nov, set by the instructor) | Specification and design | SRS, NFRs, refined backlog, Figma prototypes and user flows, C4 and UML, Android skeleton (T-05) |
-| Sprint 3 | 27 Nov – 17 Dec 2026 | First working MVP | Stories US-01 to US-09 and US-11 with CI and at least 50% coverage |
-| Final | 18 – 31 Dec 2026 | Live product | Docker one-command start, integration and end-to-end tests, SonarQube, demonstration |
+| Sprint 3 | 27 Nov – 14 Dec 2026 | First working MVP | Stories US-01 to US-09 and US-11 with CI and at least 50% coverage |
+| Final | 8 – 27 Dec 2026 | Live product | Docker one-command start, integration and end-to-end tests, SonarQube, demonstration |
+
+### Sprint 3 outcome (11 December 2026)
+
+- Stories US-01 to US-09 and US-11 are accepted by the Product Owner; all 34 acceptance tests (AT-01 to AT-34) pass ([acceptance results](../qa/acceptance-test-results-sprint-3.md)).
+- Usability test on the working application: NFR-U1 and NFR-U4 met, 5 of 5 participants ([record](../qa/usability-test-sprint-3.md)).
+- SUS questionnaire: mean score 91.0, 5 of 5 participants at 68 or above ([record](../qa/sus-survey-sprint-3.md)).
+- Done in the final stage: the next renewal date is now prominent on the subscription card (task F-08, [PR #135](https://github.com/AbonelikVeFaturaHatirlatici/abonelik-ve-fatura-hatirlatici/pull/135), 11 December 2026), a result of the usability test.
 
 ## 3. Epics and features
 
@@ -62,14 +69,14 @@ The two-reminder feature is the core value of the product (the hypothesis in the
 
 ### 4.2 Refinement of large and partly delivered stories
 
-**US-08 (8 points) is delivered in two vertical slices** that are tracked as a checklist in issue #16. Slice 1 is already merged; slice 2 remains.
+**US-08 (8 points) is delivered in two vertical slices** that are tracked as a checklist in issue #16. Both slices are merged.
 
 | Slice | Content | Points | Status |
 |---|---|---:|---|
 | US-08a | Pure rule `due_reminders`: which reminders are due for a subscription on a given day, including late addition and catch-up (ADR-002); unit tests AT-22 to AT-27, AT-30 | 3 | Done (PR #32) |
-| US-08b | Daily job at 09:00 Europe/Istanbul: reads active subscriptions, calls the rule, stores reminders with status `sent_mock` through the mock notifier, idempotent, logs the count (NFR-R1, NFR-D3) | 5 | Not started |
+| US-08b | Daily job at 09:00 Europe/Istanbul: reads active subscriptions, calls the rule, stores reminders with status `sent_mock` through the mock notifier, idempotent, logs the count (NFR-R1, NFR-D3) | 5 | Done (PR #65; tests PR #96) |
 
-**Action:** issue #16 was closed when the pull request of slice 1 merged. By the Definition of Done the story is not finished, so the Architect re-opens #16 (or opens a child issue "US-08b") before Sprint 3 planning, so that the board shows the real state.
+**History:** issue #16 was closed when the pull request of slice 1 merged, before the story was finished. Slice 2 followed, and the Product Owner accepted US-08 on 2 December 2026.
 
 **US-07 (5 points)** has its pure function and tests merged (PR #4). What remains is showing the date through the API (`createSubscription`, `listSubscriptions`, `getSubscription`) and in the screens; this is done inside US-03 and US-04, and US-07 is closed when AT-18 to AT-21 pass through the API.
 
@@ -217,7 +224,7 @@ The issues T-07 to T-13 (#57 to #63) were created on 18 November 2026 and belong
 | US-05 | yes | yes (AT-16, 17, 26) | yes | yes (dialog) | yes | none | **yes** |
 | US-06 | yes | yes (AT-12..15) | yes | yes (S4 error) | yes | none | **yes** |
 | US-07 | yes | yes (AT-18..21) | yes | yes (S2, S3) | yes | none | **yes** |
-| US-08 | yes | yes (AT-22..27, 30) | yes | yes (S2, S5) | yes (split) | #16 state (see 4.2) | **yes** after #16 is re-opened |
+| US-08 | yes | yes (AT-22..27, 30) | yes | yes (S2, S5) | yes (split) | none (see 4.2) | **yes** |
 | US-09 | yes | yes (AT-28, 29) | yes | yes (S5) | yes | none | **yes** |
 | US-11 | yes | yes (AT-31, 32) | no API needed | yes (S1) | yes | none | **yes** |
 
