@@ -59,8 +59,8 @@ NFR-D1'deki "2 makinede tekrar" koşulu için ikinci makine doğrulaması, 1. ma
 | Sürüm | `1.0.0` (`versionCode: 1`) |
 | Derleme türü | Android `release` (ders demosu için `signingConfigs.debug` ile imzalı) |
 | Boyut | `79.622.485` bayt (~75,93 MB) |
-| Derleme tarihi | `21.12.2026 22:40 (UTC+3)` |
-| SHA-256 | `A6C8C2E9DFEFE31741E88A6501AE5FCC9895416AE21B8D94EEB125CFD1E0B9C1` |
+| Derleme tarihi | `23.12.2026 21:03 (UTC+3)` |
+| SHA-256 | `DDB0B6FE1D7C77CCCBD5BCBECD1AEE26305861A177CEFE4B162AED5FAFDEEB2E` |
 | Varsayılan API adresi | `http://10.0.2.2:8000` (`EXPO_PUBLIC_USE_MOCK_API=false`) |
 | Yerel çıktı yolu | `mobile/android/app/build/outputs/apk/release/app-release.apk` |
 
